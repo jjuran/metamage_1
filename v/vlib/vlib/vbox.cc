@@ -9,6 +9,7 @@
 #include "iota/swap.hh"
 
 // vxo
+#include "vxo/datum_alloc.hh"
 #include "vxo/extent.hh"
 
 
@@ -20,7 +21,7 @@ namespace vlib
 	static inline
 	bool string_has_extent( const vu_chars& chars )
 	{
-		return chars.data[ vbox_inline_size ] < 0;
+		return chars.data[ vbox_inline_size ] < ~vxo::delete_never;
 	}
 	
 	static inline
