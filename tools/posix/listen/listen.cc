@@ -8,8 +8,6 @@
 #include <unistd.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
-#include <sys/stat.h>
-#include <sys/un.h>
 
 // Standard C
 #include <errno.h>
@@ -25,6 +23,7 @@
 #include "gear/inscribe_decimal.hh"
 
 // posix-utils
+#include "posix/bind_stream_reuseaddr.hh"
 #include "posix/listen_unix.hh"
 
 
@@ -50,6 +49,7 @@ typedef uint16_t in_port_t;
 #endif
 
 
+using posix::bind_stream_reuseaddr;
 using posix::listen_unix;
 
 
@@ -83,23 +83,14 @@ class addrinfo_cleanup
 static
 int listen_inet( int pf, const sockaddr* addr, socklen_t size )
 {
-	int s = socket( pf, SOCK_STREAM, 0 );
+	int s = bind_stream_reuseaddr( pf, addr, size );
 	
 	if ( s < 0 )
 	{
 		return s;
 	}
 	
-	int on = 1;
-	setsockopt( s, SOL_SOCKET, SO_REUSEADDR, &on, sizeof on );
-	
-	int nok = bind( s, addr, size );
-	
-	if ( nok )
-	{
-		close( s );
-		return nok;
-	}
+	int nok;
 	
 	nok = listen( s, 5 );
 	
