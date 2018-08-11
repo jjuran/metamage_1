@@ -24,7 +24,7 @@
 
 // posix-utils
 #include "posix/bind_stream_reuseaddr.hh"
-#include "posix/listen_unix.hh"
+#include "posix/bind_unix.hh"
 
 
 #pragma exceptions off
@@ -50,7 +50,7 @@ typedef uint16_t in_port_t;
 
 
 using posix::bind_stream_reuseaddr;
-using posix::listen_unix;
+using posix::bind_unix;
 
 
 static
@@ -81,30 +81,7 @@ class addrinfo_cleanup
 };
 
 static
-int listen_inet( int pf, const sockaddr* addr, socklen_t size )
-{
-	int s = bind_stream_reuseaddr( pf, addr, size );
-	
-	if ( s < 0 )
-	{
-		return s;
-	}
-	
-	int nok;
-	
-	nok = listen( s, 5 );
-	
-	if ( nok )
-	{
-		close( s );
-		return nok;
-	}
-	
-	return s;
-}
-
-static
-int listen_peer( const char* node, const char* service )
+int bind_peer( const char* node, const char* service )
 {
 	addrinfo hints = { 0 };
 	
@@ -125,7 +102,7 @@ int listen_peer( const char* node, const char* service )
 	
 	addrinfo_cleanup cleanup( ai );
 	
-	return listen_inet( ai->ai_family, ai->ai_addr, ai->ai_addrlen );
+	return bind_stream_reuseaddr( ai->ai_family, ai->ai_addr, ai->ai_addrlen );
 }
 
 static
@@ -282,18 +259,10 @@ int main( int argc, char** argv )
 	
 	signal( SIGCHLD, SIG_IGN );
 	
-	int listener_fd;
+	int listener_fd = port_arg ? bind_peer( addr, port_arg )
+	                           : bind_unix( addr );
 	
-	if ( port_arg != NULL )
-	{
-		listener_fd = listen_peer( addr, port_arg );
-	}
-	else
-	{
-		listener_fd = listen_unix( addr );
-	}
-	
-	if ( listener_fd < 0 )
+	if ( listener_fd < 0  ||  listen( listener_fd, 5 ) < 0 )
 	{
 		write( STDOUT_FILENO, STR_LEN( " FAILED.\n" ) );
 		
