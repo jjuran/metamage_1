@@ -15,24 +15,15 @@
 #include <errno.h>
 #include <string.h>
 
+// posix-utils
+#include "posix/close_without_errno.hh"
+
 
 #pragma exceptions off
 
 
 namespace posix
 {
-
-static
-int close_without_errno( int fd )
-{
-	int saved_errno = errno;
-	
-	close( fd );
-	
-	errno = saved_errno;
-	
-	return -1;
-}
 
 int listen_unix( const char* path, int backlog )
 {
