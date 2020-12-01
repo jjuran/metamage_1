@@ -223,4 +223,23 @@ void Container::erase_n( Item* loc, size_t n )
 	u.str.length -= n;
 }
 
+void Container::clear()
+{
+	if ( ! empty() )
+	{
+		Box* it = (Box*) u.str.pointer;
+		
+		long n = u.str.length;
+		
+		while ( n-- > 0 )
+		{
+			it++->destroy();
+		}
+		
+		memset( (void*) u.str.pointer, '\0', u.str.length * sizeof (Box) );
+		
+		u.str.length = 0;
+	}
+}
+
 }

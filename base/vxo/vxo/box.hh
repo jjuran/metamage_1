@@ -83,6 +83,8 @@ namespace vxo
 	
 	class Box
 	{
+		friend class Container;
+		
 		NO_NEW_DELETE
 		
 		protected:

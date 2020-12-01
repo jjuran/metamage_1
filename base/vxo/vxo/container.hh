@@ -99,6 +99,8 @@ namespace vxo
 			}
 			
 			void erase( Item* loc )  { erase_n( loc, 1 ); }
+			
+			void clear();
 	};
 	
 	template < class Type >
