@@ -6,7 +6,6 @@
 #include "A-line/Compile.hh"
 
 // Standard C++
-#include <set>
 #include <vector>
 
 // Standard C
@@ -27,6 +26,9 @@
 // plus
 #include "plus/var_string.hh"
 #include "plus/string/concat.hh"
+
+// vxo-string
+#include "vxo-string/strset.hh"
 
 // text-input
 #include "text_input/feed.hh"
@@ -76,7 +78,7 @@ namespace tool
 	using namespace io::path_descent_operators;
 	
 	
-	typedef std::set< plus::string > StringSet;
+	typedef vxo::StrSet StringSet;
 	
 	typedef Command (*CompileCommandMaker)( const CompilerOptions&  options,
 	                                        const plus::string&     source_pathname,

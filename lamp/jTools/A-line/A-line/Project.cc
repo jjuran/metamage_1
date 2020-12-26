@@ -11,7 +11,6 @@
 
 // Standard C++
 #include <algorithm>
-#include <set>
 
 // Iota
 #include "iota/strings.hh"
@@ -24,6 +23,7 @@
 
 // vxo-string
 #include "vxo-string/lib/string_or_nothing.hh"
+#include "vxo-string/strset.hh"
 
 // vxo-posix
 #include "vxo-posix/realpath.hh"
@@ -330,7 +330,7 @@ namespace tool
 	{
 		StringVector all_used_project_names;
 		
-		std::set< plus::string > set_of_all_used_project_names;
+		vxo::StrSet set_of_all_used_project_names;
 		
 		typedef StringVector::const_iterator Iter;
 		
@@ -349,11 +349,9 @@ namespace tool
 				const plus::string& name = *it2;
 				
 				// If it isn't already in the collection,
-				if ( set_of_all_used_project_names.count( name ) == 0 )
+				if ( set_of_all_used_project_names.insert( name ) )
 				{
 					// Add it to the collection.
-					set_of_all_used_project_names.insert( name );
-					
 					all_used_project_names.push_back( name );
 				}
 			}
