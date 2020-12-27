@@ -39,7 +39,7 @@ StrSet::iterator StrSet::found( const plus::string& item )
 	return lb;
 }
 
-void StrSet::insert( const plus::string& item )
+bool StrSet::insert( const plus::string& item )
 {
 	iterator lb = std::lower_bound( begin(), end(), item );
 	
@@ -48,7 +48,11 @@ void StrSet::insert( const plus::string& item )
 		Box* inserted = insert_n( (Box*) lb, 1 );
 		
 		static_cast< String& >( *inserted ) = item;
+		
+		return true;
 	}
+	
+	return false;
 }
 
 }

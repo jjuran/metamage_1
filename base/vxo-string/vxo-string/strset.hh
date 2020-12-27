@@ -65,7 +65,7 @@ namespace vxo
 				return found( item ) != NULL;
 			}
 			
-			void insert( const plus::string& item );
+			bool insert( const plus::string& item );
 			
 			void erase( iterator loc )
 			{
