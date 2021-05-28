@@ -16,7 +16,7 @@
 namespace vxo
 {
 	
-	const size_t max_lane_size = 64 * 2014;
+	const size_t max_lane_size = 64 * 1024;
 	
 	class Lane
 	{
