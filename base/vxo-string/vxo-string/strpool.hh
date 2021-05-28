@@ -39,9 +39,9 @@ namespace vxo
 	class StrPool
 	{
 		private:
-			PtrVec_< Lane > its_lanes;
+			UPtrVec< Lane > its_lanes;
 			
-			PtrVec_< const char > its_bone;
+			UPtrVec< const char > its_bone;
 			
 			// non-copyable
 			StrPool           ( const StrPool& );
