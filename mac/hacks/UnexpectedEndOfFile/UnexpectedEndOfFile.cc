@@ -128,117 +128,117 @@ static unsigned GetQuitInfo()
 
 namespace
 {
+
+Boolean PatchedStillDown( StillDownProcPtr nextHandler )
+{
+	bool stillDown = nextHandler();
 	
-	Boolean PatchedStillDown( StillDownProcPtr nextHandler )
+	if ( ! stillDown )
 	{
-		bool stillDown = nextHandler();
-		
-		if ( !stillDown )
-		{
-			GetMouse( &gLastMouseLoc );
-		}
-		
-		return stillDown;
+		GetMouse( &gLastMouseLoc );
 	}
 	
-	
-	long PatchedMenuKey( short c, MenuKeyProcPtr nextHandler )
+	return stillDown;
+}
+
+
+long PatchedMenuKey( short c, MenuKeyProcPtr nextHandler )
+{
+	if ( (c | ' ') == 'q' )
 	{
-		if ( (c | ' ') == 'q' )
-		{
-			return GetQuitInfo();
-		}
-		
-		return nextHandler( c );
+		return GetQuitInfo();
 	}
 	
-	long PatchedMenuSelect( Point startPt, MenuSelectProcPtr nextHandler )
+	return nextHandler( c );
+}
+
+long PatchedMenuSelect( Point startPt, MenuSelectProcPtr nextHandler )
+{
+	if ( IsFinderInForeground() )
 	{
-		if ( IsFinderInForeground() )
+		return nextHandler( startPt );
+	}
+	
+	MenuHandle appMenu = GetAppMenuHandle();
+	
+	short count = CountMenuItems( appMenu );
+	
+	::AppendMenu( appMenu, "\p" "Quit/Q" );
+	
+	//TemporaryPatchApplied< StillDownPatch > stillDownPatch( PatchedStillDown );
+	//gOriginalStillDown = stillDownPatch.Original();
+	
+	typedef Ag::TrapPatch< _StillDown, PatchedStillDown > StillDownPatch;
+	
+	StillDownPatch::Install();
+	
+	long result = nextHandler( startPt );
+	
+	StillDownPatch::Remove();
+	
+	Handle menuProcH = appMenu[0]->menuProc;
+	short state = ::HGetState( menuProcH );
+	::HLock( menuProcH );
+	
+	MenuDefProcPtr mdefProc = reinterpret_cast< MenuDefProcPtr >( *menuProcH );
+	
+	GrafPtr wMgrPort;
+	GetWMgrPort( &wMgrPort );
+	
+	Rect rect;
+	rect.top = 20;
+	rect.right = wMgrPort->portRect.right - 11;
+	rect.bottom = rect.top + appMenu[0]->menuHeight;
+	rect.left = rect.right - appMenu[0]->menuWidth;
+	
+	short whichItem;
+	
+	{
+		ThingWhichPreventsMenuItemDrawing thing;
+		
+		mdefProc( mChooseMsg, appMenu, &rect, gLastMouseLoc, &whichItem );
+	}
+	
+	::HSetState( menuProcH, state );
+	
+	::DeleteMenuItem( appMenu, count + 1 );
+	
+	if ( whichItem > count )
+	{
+		return GetQuitInfo();
+	}
+	
+	return result;
+}
+
+void PatchedInsertMenu( MenuHandle menu, short beforeID, InsertMenuProcPtr nextHandler )
+{
+	if ( EqualPstrings( menu[0]->menuData, "\p" "File" ) )
+	{
+		short count = CountMenuItems( menu );
+		
+		Str255 itemName;
+		::GetMenuItemText( menu, count, itemName );
+		
+		if ( EqualPstrings( itemName, "\p" "Quit" ) )
 		{
-			return nextHandler( startPt );
-		}
-		
-		MenuHandle appMenu = GetAppMenuHandle();
-		
-		short count = CountMenuItems( appMenu );
-		
-		::AppendMenu( appMenu, "\p" "Quit/Q" );
-		
-		//TemporaryPatchApplied< StillDownPatch > stillDownPatch( PatchedStillDown );
-		//gOriginalStillDown = stillDownPatch.Original();
-		
-		typedef Ag::TrapPatch< _StillDown, PatchedStillDown > StillDownPatch;
-		
-		StillDownPatch::Install();
-		
-		long result = nextHandler( startPt );
-		
-		StillDownPatch::Remove();
-		
-		Handle menuProcH = appMenu[0]->menuProc;
-		short state = ::HGetState( menuProcH );
-		::HLock( menuProcH );
-		
-		MenuDefProcPtr mdefProc = reinterpret_cast< MenuDefProcPtr >( *menuProcH );
-		
-		GrafPtr wMgrPort;
-		GetWMgrPort( &wMgrPort );
-		
-		Rect rect;
-		rect.top = 20;
-		rect.right = wMgrPort->portRect.right - 11;
-		rect.bottom = rect.top + appMenu[0]->menuHeight;
-		rect.left = rect.right - appMenu[0]->menuWidth;
-		
-		short whichItem;
-		
-		{
-			ThingWhichPreventsMenuItemDrawing thing;
+			StoreQuitInfo( menu, count );
 			
-			mdefProc( mChooseMsg, appMenu, &rect, gLastMouseLoc, &whichItem );
-		}
-		
-		::HSetState( menuProcH, state );
-		
-		::DeleteMenuItem( appMenu, count + 1 );
-		
-		if ( whichItem > count )
-		{
-			return GetQuitInfo();
-		}
-		
-		return result;
-	}
-	
-	void PatchedInsertMenu( MenuHandle menu, short beforeID, InsertMenuProcPtr nextHandler )
-	{
-		if ( EqualPstrings( menu[0]->menuData, "\p" "File" ) )
-		{
-			short count = CountMenuItems( menu );
+			::DeleteMenuItem( menu, count );
+			--count;
 			
-			Str255 itemName;
 			::GetMenuItemText( menu, count, itemName );
 			
-			if ( EqualPstrings( itemName, "\p" "Quit" ) )
+			if ( itemName[1] == '-' )
 			{
-				StoreQuitInfo( menu, count );
-				
 				::DeleteMenuItem( menu, count );
-				--count;
-				
-				::GetMenuItemText( menu, count, itemName );
-				
-				if ( itemName[1] == '-' )
-				{
-					::DeleteMenuItem( menu, count );
-				}
 			}
 		}
-		
-		nextHandler( menu, beforeID );
 	}
 	
+	nextHandler( menu, beforeID );
+}
+
 }
 
 
