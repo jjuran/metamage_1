@@ -23,11 +23,8 @@
 #include <Resources.h>
 #endif
 
-// Silver
-#include "Silver/Install.hh"
-#include "Silver/Patch.hh"
-#include "Silver/Procs.hh"
-#include "Silver/Traps.hh"
+// mac-env-utils
+#include "mac_env/trap_address.hh"
 
 // UnexpectedEndOfFile
 #include "UEOFUtils.hh"
@@ -36,10 +33,28 @@
 #pragma exceptions off
 
 
-namespace Ag = Silver;
+using mac::env::get_trap_address;
+using mac::env::set_trap_address;
 
-using namespace Ag::Trap_ProcPtrs;
 
+enum
+{
+	_InsertMenu = 0xA935,
+	_MenuKey    = 0xA93E,
+	_MenuSelect = 0xA93D,
+	_StillDown  = 0xA973,
+};
+
+
+typedef pascal void    (*InsertMenu_ProcPtr)( MenuHandle, short );
+typedef pascal long    (*MenuKey_ProcPtr   )( short );
+typedef pascal long    (*MenuSelect_ProcPtr)( Point );
+typedef pascal Boolean (*StillDown_ProcPtr )();
+
+static UniversalProcPtr old_InsertMenu;
+static UniversalProcPtr old_MenuKey;
+static UniversalProcPtr old_MenuSelect;
+static UniversalProcPtr old_StillDown;
 
 static Point gLastMouseLoc;
 
@@ -126,11 +141,12 @@ static unsigned GetQuitInfo()
 	return info->menuCode;
 }
 
-namespace
+static
+pascal
+Boolean StillDown_patch()
 {
-
-Boolean PatchedStillDown( StillDownProcPtr nextHandler )
-{
+	StillDown_ProcPtr nextHandler = (StillDown_ProcPtr) old_StillDown;
+	
 	bool stillDown = nextHandler();
 	
 	if ( ! stillDown )
@@ -141,9 +157,12 @@ Boolean PatchedStillDown( StillDownProcPtr nextHandler )
 	return stillDown;
 }
 
-
-long PatchedMenuKey( short c, MenuKeyProcPtr nextHandler )
+static
+pascal
+long MenuKey_patch( short c )
 {
+	MenuKey_ProcPtr nextHandler = (MenuKey_ProcPtr) old_MenuKey;
+	
 	if ( (c | ' ') == 'q' )
 	{
 		return GetQuitInfo();
@@ -152,8 +171,12 @@ long PatchedMenuKey( short c, MenuKeyProcPtr nextHandler )
 	return nextHandler( c );
 }
 
-long PatchedMenuSelect( Point startPt, MenuSelectProcPtr nextHandler )
+static
+pascal
+long MenuSelect_patch( Point startPt )
 {
+	MenuSelect_ProcPtr nextHandler = (MenuSelect_ProcPtr) old_MenuSelect;
+	
 	if ( IsFinderInForeground() )
 	{
 		return nextHandler( startPt );
@@ -165,16 +188,13 @@ long PatchedMenuSelect( Point startPt, MenuSelectProcPtr nextHandler )
 	
 	::AppendMenu( appMenu, "\p" "Quit/Q" );
 	
-	//TemporaryPatchApplied< StillDownPatch > stillDownPatch( PatchedStillDown );
-	//gOriginalStillDown = stillDownPatch.Original();
+	old_StillDown = get_trap_address( _StillDown );
 	
-	typedef Ag::TrapPatch< _StillDown, PatchedStillDown > StillDownPatch;
-	
-	StillDownPatch::Install();
+	set_trap_address( (ProcPtr) StillDown_patch, _StillDown );
 	
 	long result = nextHandler( startPt );
 	
-	StillDownPatch::Remove();
+	set_trap_address( old_StillDown, _StillDown );
 	
 	Handle menuProcH = appMenu[0]->menuProc;
 	short state = ::HGetState( menuProcH );
@@ -211,8 +231,12 @@ long PatchedMenuSelect( Point startPt, MenuSelectProcPtr nextHandler )
 	return result;
 }
 
-void PatchedInsertMenu( MenuHandle menu, short beforeID, InsertMenuProcPtr nextHandler )
+static
+pascal
+void InsertMenu_patch( MenuHandle menu, short beforeID )
 {
+	InsertMenu_ProcPtr nextHandler = (InsertMenu_ProcPtr) old_InsertMenu;
+	
 	if ( EqualPstrings( menu[0]->menuData, "\p" "File" ) )
 	{
 		short count = CountMenuItems( menu );
@@ -239,21 +263,22 @@ void PatchedInsertMenu( MenuHandle menu, short beforeID, InsertMenuProcPtr nextH
 	nextHandler( menu, beforeID );
 }
 
-}
-
-
-static OSErr Installer()
-{
-	stashCount = 0;
-	
-	Ag::TrapPatch< _MenuSelect, PatchedMenuSelect >::Install();
-	Ag::TrapPatch< _InsertMenu, PatchedInsertMenu >::Install();
-	Ag::TrapPatch< _MenuKey,    PatchedMenuKey    >::Install();
-	
-	return noErr;
-}
 
 int main()
 {
-	return Ag::Install( Installer );
+	Handle self = Get1Resource( 'INIT', 0 );
+	
+	DetachResource( self );
+	
+	stashCount = 0;
+	
+	old_InsertMenu = get_trap_address( _InsertMenu );
+	old_MenuKey    = get_trap_address( _MenuKey    );
+	old_MenuSelect = get_trap_address( _MenuSelect );
+	
+	set_trap_address( (ProcPtr) InsertMenu_patch, _InsertMenu );
+	set_trap_address( (ProcPtr) MenuKey_patch,    _MenuKey    );
+	set_trap_address( (ProcPtr) MenuSelect_patch, _MenuSelect );
+	
+	return 0;
 }
