@@ -1,9 +1,6 @@
 /*
-	
-	Josh's Keys
-	
-	Joshua Juran
-	
+	JoshsKeys.cc
+	------------
 */
 
 // Mac OS
@@ -98,215 +95,215 @@ static inline UInt16 GetPartialKeyModifiers()
 
 namespace
 {
+
+void TEActivate_Patch( TEHandle hTE, Ag::TEActivateProcPtr nextHandler )
+{
+	nextHandler( hTE );
 	
-	void TEActivate_Patch( TEHandle hTE, Ag::TEActivateProcPtr nextHandler )
+	gExtendingSelection = false;
+}
+
+void TEClick_Patch( Point pt, short extend, TEHandle hTE, Ag::TEClickProcPtr nextHandler )
+{
+	nextHandler( pt, extend, hTE );
+	
+	gExtendingSelection = false;
+}
+	
+void TEKey_Patch( short c, TEHandle hTE, Ag::TEKeyProcPtr nextHandler )
+{
+	const UInt16 modifiers = GetPartialKeyModifiers();
+	
+	short selStart = hTE[0]->selStart;
+	short selEnd   = hTE[0]->selEnd;
+	
+	bool emptySelection = selStart == selEnd;
+	
+	bool cmdKeyIsDown    = modifiers & cmdKey;
+	bool shiftKeyIsDown  = modifiers & kEitherShiftKey;
+	bool optionKeyIsDown = modifiers & kEitherOptionKey;
+	
+	bool forward = CharIsForwardArrow( c );
+	
+	bool deleting = CharIsDelete( c );
+	
+	if ( deleting )
 	{
-		nextHandler( hTE );
+		// Shift-Backspace is Forward Delete
+		if ( shiftKeyIsDown )
+		{
+			c = kDeleteCharCode;
+			
+			shiftKeyIsDown = false;
+		}
 		
-		gExtendingSelection = false;
+		if ( (cmdKeyIsDown || optionKeyIsDown) && emptySelection )
+		{
+			// For Option- or Cmd-Delete, pretend we're selecting first
+			c = c == kBackspaceCharCode ? kLeftArrowCharCode
+										: kRightArrowCharCode;
+			
+			shiftKeyIsDown = true;
+		}
+		else if ( !emptySelection )
+		{
+			// On a selection, Cmd- and Option-Delete are the same as Delete.
+			cmdKeyIsDown    = false;
+			optionKeyIsDown = false;
+			
+			// On a selection, Forward Delete is the same as Backspace.
+			c = kBackspaceCharCode;
+		}
+		else if ( c == kDeleteCharCode )
+		{
+			if ( selEnd == hTE[0]->teLength )
+			{
+				return;
+			}
+			
+			hTE[0]->selEnd += 1;
+			
+			c = kBackspaceCharCode;
+		}
 	}
 	
-	void TEClick_Patch( Point pt, short extend, TEHandle hTE, Ag::TEClickProcPtr nextHandler )
+	bool initializingSelection = CharIsArrow( c )  &&  (!gExtendingSelection || !shiftKeyIsDown);
+	
+	if ( initializingSelection )
 	{
-		nextHandler( pt, extend, hTE );
-		
-		gExtendingSelection = false;
+		// The selection anchor and extent must be initialized when we start or
+		// finish extending the selection.
+		gSelectionAnchor =  forward ? selStart : selEnd;
+		gSelectionExtent = !forward ? selStart : selEnd;
 	}
-		
-	void TEKey_Patch( short c, TEHandle hTE, Ag::TEKeyProcPtr nextHandler )
+	
+	gExtendingSelection = CharIsArrow( c ) && shiftKeyIsDown;
+	
+	if ( gExtendingSelection || CharIsVerticalArrow( c ) )
 	{
-		const UInt16 modifiers = GetPartialKeyModifiers();
+		// Set our extent as the insertion point so we can use TextEdit's arrow
+		// behavior.
+		::TESetSelect( gSelectionExtent, gSelectionExtent, hTE );
+	}
+	
+	if ( CharIsArrow( c )  &&  (cmdKeyIsDown || optionKeyIsDown) )
+	{
+		// Dereferencing a Handle here
+		const char* begin = hTE[0]->hText[0];
+		const char* end   = begin + hTE[0]->teLength;
 		
-		short selStart = hTE[0]->selStart;
-		short selEnd   = hTE[0]->selEnd;
+		const char* p = begin + gSelectionExtent;
 		
-		bool emptySelection = selStart == selEnd;
+		if ( cmdKeyIsDown )
+		{
+			switch ( c )
+			{
+				case kLeftArrowCharCode:
+					while ( p > begin  &&  p[-1] != '\r' )  --p;
+					break;
+				
+				case kRightArrowCharCode:
+					while ( p < end  &&  p[0] != '\r' )  ++p;
+					break;
+				
+				case kUpArrowCharCode:
+					p = begin;
+					break;
+				
+				case kDownArrowCharCode:
+					p = end;
+					break;
+				
+			}
+		}
+		else if ( optionKeyIsDown )
+		{
+			switch ( c )
+			{
+				case kLeftArrowCharCode:
+					if ( p > begin )
+						while ( --p > begin  &&  CharIsWordChar( p[-1] ) )  continue;
+					break;
+				
+				case kRightArrowCharCode:
+					if ( p < end )
+						while ( ++p < end  &&  CharIsWordChar( p[0] ) )  continue;
+					break;
+				
+				case kUpArrowCharCode:
+				case kDownArrowCharCode:
+					::SysBeep( 30 );  // May move memory
+					break;
+			}
+		}
 		
-		bool cmdKeyIsDown    = modifiers & cmdKey;
-		bool shiftKeyIsDown  = modifiers & kEitherShiftKey;
-		bool optionKeyIsDown = modifiers & kEitherOptionKey;
+		gSelectionExtent = p - begin;
 		
-		bool forward = CharIsForwardArrow( c );
+		if ( !gExtendingSelection )
+		{
+			// Update the real insertion point
+			::TESetSelect( gSelectionExtent, gSelectionExtent, hTE );
+		}
+	}
+	else if ( !gExtendingSelection  &&  CharIsHorizontalArrow( c )  &&  !emptySelection )
+	{
+		// Workaround TextEdit's bug where left- or right-arrow places the
+		// insertion point past the selection instead of at the edge of it.
 		
-		bool deleting = CharIsDelete( c );
+		if ( c == kRightArrowCharCode )
+		{
+			selStart = selEnd;
+		}
+		else
+		{
+			selEnd = selStart;
+		}
+		
+		// Update the real insertion point
+		::TESetSelect( selStart, selEnd, hTE );
+	}
+	else
+	{
+		// No special logic, just call the original TEKey().
+		nextHandler( c, hTE );
+		
+		// Update the extent
+		gSelectionExtent = hTE[0]->selStart;
+	}
+	
+	if ( gExtendingSelection )
+	{
+		selStart = std::min( gSelectionAnchor, gSelectionExtent );
+		selEnd   = std::max( gSelectionAnchor, gSelectionExtent );
+		
+		// Update the real selection
+		::TESetSelect( selStart, selEnd, hTE );
 		
 		if ( deleting )
 		{
-			// Shift-Backspace is Forward Delete
-			if ( shiftKeyIsDown )
-			{
-				c = kDeleteCharCode;
-				
-				shiftKeyIsDown = false;
-			}
-			
-			if ( (cmdKeyIsDown || optionKeyIsDown) && emptySelection )
-			{
-				// For Option- or Cmd-Delete, pretend we're selecting first
-				c = c == kBackspaceCharCode ? kLeftArrowCharCode
-											: kRightArrowCharCode;
-				
-				shiftKeyIsDown = true;
-			}
-			else if ( !emptySelection )
-			{
-				// On a selection, Cmd- and Option-Delete are the same as Delete.
-				cmdKeyIsDown    = false;
-				optionKeyIsDown = false;
-				
-				// On a selection, Forward Delete is the same as Backspace.
-				c = kBackspaceCharCode;
-			}
-			else if ( c == kDeleteCharCode )
-			{
-				if ( selEnd == hTE[0]->teLength )
-				{
-					return;
-				}
-				
-				hTE[0]->selEnd += 1;
-				
-				c = kBackspaceCharCode;
-			}
-		}
-		
-		bool initializingSelection = CharIsArrow( c )  &&  (!gExtendingSelection || !shiftKeyIsDown);
-		
-		if ( initializingSelection )
-		{
-			// The selection anchor and extent must be initialized when we start or
-			// finish extending the selection.
-			gSelectionAnchor =  forward ? selStart : selEnd;
-			gSelectionExtent = !forward ? selStart : selEnd;
-		}
-		
-		gExtendingSelection = CharIsArrow( c ) && shiftKeyIsDown;
-		
-		if ( gExtendingSelection || CharIsVerticalArrow( c ) )
-		{
-			// Set our extent as the insertion point so we can use TextEdit's arrow
-			// behavior.
-			::TESetSelect( gSelectionExtent, gSelectionExtent, hTE );
-		}
-		
-		if ( CharIsArrow( c )  &&  (cmdKeyIsDown || optionKeyIsDown) )
-		{
-			// Dereferencing a Handle here
-			const char* begin = hTE[0]->hText[0];
-			const char* end   = begin + hTE[0]->teLength;
-			
-			const char* p = begin + gSelectionExtent;
-			
-			if ( cmdKeyIsDown )
-			{
-				switch ( c )
-				{
-					case kLeftArrowCharCode:
-						while ( p > begin  &&  p[-1] != '\r' )  --p;
-						break;
-					
-					case kRightArrowCharCode:
-						while ( p < end  &&  p[0] != '\r' )  ++p;
-						break;
-					
-					case kUpArrowCharCode:
-						p = begin;
-						break;
-					
-					case kDownArrowCharCode:
-						p = end;
-						break;
-					
-				}
-			}
-			else if ( optionKeyIsDown )
-			{
-				switch ( c )
-				{
-					case kLeftArrowCharCode:
-						if ( p > begin )
-							while ( --p > begin  &&  CharIsWordChar( p[-1] ) )  continue;
-						break;
-					
-					case kRightArrowCharCode:
-						if ( p < end )
-							while ( ++p < end  &&  CharIsWordChar( p[0] ) )  continue;
-						break;
-					
-					case kUpArrowCharCode:
-					case kDownArrowCharCode:
-						::SysBeep( 30 );  // May move memory
-						break;
-				}
-			}
-			
-			gSelectionExtent = p - begin;
-			
-			if ( !gExtendingSelection )
-			{
-				// Update the real insertion point
-				::TESetSelect( gSelectionExtent, gSelectionExtent, hTE );
-			}
-		}
-		else if ( !gExtendingSelection  &&  CharIsHorizontalArrow( c )  &&  !emptySelection )
-		{
-			// Workaround TextEdit's bug where left- or right-arrow places the
-			// insertion point past the selection instead of at the edge of it.
-			
-			if ( c == kRightArrowCharCode )
-			{
-				selStart = selEnd;
-			}
-			else
-			{
-				selEnd = selStart;
-			}
-			
-			// Update the real insertion point
-			::TESetSelect( selStart, selEnd, hTE );
-		}
-		else
-		{
-			// No special logic, just call the original TEKey().
-			nextHandler( c, hTE );
-			
-			// Update the extent
-			gSelectionExtent = hTE[0]->selStart;
-		}
-		
-		if ( gExtendingSelection )
-		{
-			selStart = std::min( gSelectionAnchor, gSelectionExtent );
-			selEnd   = std::max( gSelectionAnchor, gSelectionExtent );
-			
-			// Update the real selection
-			::TESetSelect( selStart, selEnd, hTE );
-			
-			if ( deleting )
-			{
-				::TEDelete( hTE );
-			}
+			::TEDelete( hTE );
 		}
 	}
+}
+
+void TEInit_Patch( Ag::TEInitProcPtr nextHandler )
+{
+	Handle hack = ::Get1NamedResource( 'Hack', "\p" "JoshsKeys" );
 	
-	void TEInit_Patch( Ag::TEInitProcPtr nextHandler )
+	if ( hack != NULL )
 	{
-		Handle hack = ::Get1NamedResource( 'Hack', "\p" "JoshsKeys" );
-		
-		if ( hack != NULL )
-		{
-			::ReleaseResource( hack );
-		}
-		else
-		{
-			Ag::TrapPatch< _TEActivate, TEActivate_Patch >::Install();
-			Ag::TrapPatch< _TEClick,    TEClick_Patch    >::Install();
-			Ag::TrapPatch< _TEKey,      TEKey_Patch      >::Install();
-		}
-		
-		nextHandler();
+		::ReleaseResource( hack );
+	}
+	else
+	{
+		Ag::TrapPatch< _TEActivate, TEActivate_Patch >::Install();
+		Ag::TrapPatch< _TEClick,    TEClick_Patch    >::Install();
+		Ag::TrapPatch< _TEKey,      TEKey_Patch      >::Install();
 	}
 	
+	nextHandler();
+}
+
 }
 
 
