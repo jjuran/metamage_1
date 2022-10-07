@@ -1,6 +1,13 @@
 /*
 	JoshsKeys.cc
 	------------
+	
+	Josh's Keys INIT for Mac OS
+	
+	Copyright 2007-2009, 2022, Joshua Juran.  All rights reserved.
+	
+	License:  AGPLv3+ (see bottom for legal boilerplate)
+	
 */
 
 // Mac OS
@@ -20,17 +27,34 @@
 // Standard C++
 #include <algorithm>
 
-// Silver
-#include "Silver/Install.hh"
-#include "Silver/Patch.hh"
-#include "Silver/Procs.hh"
-#include "Silver/Traps.hh"
+// mac-env-utils
+#include "mac_env/trap_address.hh"
 
 
 #pragma exceptions off
 
 
-namespace Ag = Silver;
+using mac::env::get_trap_address;
+using mac::env::set_trap_address;
+
+
+enum
+{
+	_TEActivate = 0xA9D8,
+	_TEClick    = 0xA9D4,
+	_TEInit     = 0xA9CC,
+	_TEKey      = 0xA9DC,
+};
+
+typedef pascal void (*TEActivate_ProcPtr)( TEHandle );
+typedef pascal void (*TEClick_ProcPtr   )( Point, short, TEHandle );
+typedef pascal void (*TEInit_ProcPtr    )();
+typedef pascal void (*TEKey_ProcPtr     )( short, TEHandle );
+
+static UniversalProcPtr old_TEActivate;
+static UniversalProcPtr old_TEClick;
+static UniversalProcPtr old_TEInit;
+static UniversalProcPtr old_TEKey;
 
 static bool gExtendingSelection;
 static short gSelectionAnchor, gSelectionExtent;
@@ -93,24 +117,34 @@ static inline UInt16 GetPartialKeyModifiers()
 }
 
 
-namespace
+static
+pascal
+void
+TEActivate_patch( TEHandle hTE )
 {
-
-void TEActivate_Patch( TEHandle hTE, Ag::TEActivateProcPtr nextHandler )
-{
+	TEActivate_ProcPtr nextHandler = (TEActivate_ProcPtr) old_TEActivate;
+	
 	nextHandler( hTE );
 	
 	gExtendingSelection = false;
 }
 
-void TEClick_Patch( Point pt, short extend, TEHandle hTE, Ag::TEClickProcPtr nextHandler )
+static
+pascal
+void
+TEClick_patch( Point pt, short extend, TEHandle hTE )
 {
+	TEClick_ProcPtr nextHandler = (TEClick_ProcPtr) old_TEClick;
+	
 	nextHandler( pt, extend, hTE );
 	
 	gExtendingSelection = false;
 }
-	
-void TEKey_Patch( short c, TEHandle hTE, Ag::TEKeyProcPtr nextHandler )
+
+static
+pascal
+void
+TEKey_patch( short c, TEHandle hTE )
 {
 	const UInt16 modifiers = GetPartialKeyModifiers();
 	
@@ -264,6 +298,8 @@ void TEKey_Patch( short c, TEHandle hTE, Ag::TEKeyProcPtr nextHandler )
 	}
 	else
 	{
+		TEKey_ProcPtr nextHandler = (TEKey_ProcPtr) old_TEKey;
+		
 		// No special logic, just call the original TEKey().
 		nextHandler( c, hTE );
 		
@@ -286,7 +322,9 @@ void TEKey_Patch( short c, TEHandle hTE, Ag::TEKeyProcPtr nextHandler )
 	}
 }
 
-void TEInit_Patch( Ag::TEInitProcPtr nextHandler )
+static
+pascal
+void TEInit_patch()
 {
 	Handle hack = ::Get1NamedResource( 'Hack', "\p" "JoshsKeys" );
 	
@@ -296,27 +334,47 @@ void TEInit_Patch( Ag::TEInitProcPtr nextHandler )
 	}
 	else
 	{
-		Ag::TrapPatch< _TEActivate, TEActivate_Patch >::Install();
-		Ag::TrapPatch< _TEClick,    TEClick_Patch    >::Install();
-		Ag::TrapPatch< _TEKey,      TEKey_Patch      >::Install();
+		old_TEActivate = get_trap_address( _TEActivate );
+		old_TEClick    = get_trap_address( _TEClick    );
+		old_TEKey      = get_trap_address( _TEKey      );
+		
+		set_trap_address( (ProcPtr) TEActivate_patch, _TEActivate );
+		set_trap_address( (ProcPtr) TEClick_patch,    _TEClick    );
+		set_trap_address( (ProcPtr) TEKey_patch,      _TEKey      );
 	}
+	
+	TEInit_ProcPtr nextHandler = (TEInit_ProcPtr) old_TEInit;
 	
 	nextHandler();
 }
 
-}
-
-
-static OSErr Installer()
-{
-	gExtendingSelection = false;
-	
-	Ag::TrapPatch< _TEInit, TEInit_Patch >::Install();
-	
-	return noErr;
-}
 
 int main()
 {
-	return Ag::Install( Installer );
+	Handle self = Get1Resource( 'INIT', 0 );
+	
+	DetachResource( self );
+	
+	gExtendingSelection = false;
+	
+	old_TEInit = get_trap_address( _TEInit );
+	
+	set_trap_address( (ProcPtr) TEInit_patch, _TEInit );
+	
+	return 0;
 }
+
+/*
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Affero General Public License for more details.
+
+    You should have received a copy of the GNU Affero General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
