@@ -41,6 +41,9 @@ namespace glue {
 		passed as an argument.  Which case occurred is reflected
 		in the CCR, and even the exact error code is preserved in
 		the low word of A0 -- though a caller is unlikely to check.
+		
+		gestalt_or_ptr() is similar, but the alternative value and the
+		result are pointers (with the latter being returned in A0).
 	*/
 	
 	inline
@@ -63,6 +66,34 @@ namespace glue {
 		
 		// Gestalt failed; return alternative
 		EXG      D1,D0
+		
+	non_negative:
+	}
+	
+	inline
+	asm
+	void* gestalt_or_ptr( OSType selector : __D0, void* alternative : __A1 )
+	{
+		_Gestalt
+		
+		BGE.S    non_negative
+		
+		// Gestalt failed; return alternative
+		EXG      A1,A0
+		
+	non_negative:
+	}
+	
+	inline
+	asm
+	void* gestalt_or_null( OSType selector : __D0 )
+	{
+		_Gestalt
+		
+		BGE.S    non_negative
+		
+		// Gestalt failed; return NULL
+		SUBA.L   A0,A0
 		
 	non_negative:
 	}
@@ -91,6 +122,22 @@ namespace glue {
 		
 		return result;
 	}
+	
+#ifndef __LP64__
+	
+	inline
+	void* gestalt_or_ptr( OSType selector, void* alternative )
+	{
+		return (void*) gestalt_or( selector, (SInt32) alternative );
+	}
+	
+	inline
+	void* gestalt_or_null( OSType selector )
+	{
+		return gestalt_or_ptr( selector, 0 );  // NULL
+	}
+	
+#endif
 	
 #endif  // #else  // #ifdef __MC68K__
 	
