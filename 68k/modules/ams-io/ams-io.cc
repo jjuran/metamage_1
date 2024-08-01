@@ -124,11 +124,17 @@ int main( int argc, char** argv )
 		}
 	}
 	
-	using mac::glue::gestalt_or;
+	/*
+		We could use mac::glue::gestalt() instead,
+		but MWC68K generates larger code for that
+		here -- even though it doesn't elsewhere.
+	*/
+	
+	using mac::glue::gestalt_or_null;
 	
 	typedef reactor_core_parameter_block pb_t;
 	
-	the_reactor_core = (pb_t*) gestalt_or( gestaltReactorCoreAddr, 0 );
+	the_reactor_core = (pb_t*) gestalt_or_null( gestaltReactorCoreAddr );
 	
 	install_DeviceManager();
 	
