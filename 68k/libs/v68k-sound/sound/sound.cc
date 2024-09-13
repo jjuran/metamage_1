@@ -105,6 +105,16 @@ struct audio_frame_buffer
 	uint8_t samples[ 370 ];
 };
 
+struct audio_frame_buffer_16b
+{
+	short mode;  // $0100 (ffMode_16b_samples)
+	
+	uint16_t rate_high;
+	uint16_t rate_low;
+	
+	int16_t  samples[ 370 ];  // Signed, big-endian
+};
+
 struct silent_frame_buffer
 {
 	short mode;  // '__' (a_frame_of_silence)
@@ -165,6 +175,41 @@ void sound_update()
 	}
 }
 
+static
+void sound_update_16b()
+{
+	if ( sound_fd < 0 )
+	{
+		return;
+	}
+	
+	audio_frame_buffer_16b buffer;
+	
+	buffer.mode = iota::big_u16( sndpipe::ffMode_16b_samples );
+	
+	buffer.rate_high = iota::big_u16( 1 );  // identity playback rate
+	buffer.rate_low  = 0;
+	
+	if ( is_silence_and_zeros( the_sound_buffer, 370 * 2 ) )
+	{
+		send_silent_frame();
+	}
+	else
+	{
+		const uint16_t bias = iota::big_u16( 0x8000 );
+		
+		uint16_t const* p = (uint16_t*) the_sound_buffer;
+		int16_t*        q = buffer.samples;
+		
+		for ( int i = 0;  i < 370;  ++i )
+		{
+			*q++ = *p++ ^ bias;  // convert offset-signed to signed
+		}
+		
+		send_command( sndpipe::sound_domain, &buffer, sizeof buffer );
+	}
+}
+
 uint8_t* translate( addr_t addr, uint32_t length, fc_t fc, mem_t access )
 {
 	if ( access == v68k::mem_exec )
@@ -205,7 +250,14 @@ uint8_t* translate( addr_t addr, uint32_t length, fc_t fc, mem_t access )
 	{
 		if ( --counter == 0 )
 		{
-			sound_update();
+			if ( length == 1 )
+			{
+				sound_update();
+			}
+			else
+			{
+				sound_update_16b();
+			}
 			
 			counter = 2;
 		}
