@@ -29,6 +29,7 @@ using sndpipe::set_loudness_level;
 using sndpipe::ftMode_flat_buffer;
 using sndpipe::ftMode_flat_update;
 using sndpipe::ftMode_wave_update;
+using sndpipe::ffMode_16b_samples;
 
 
 static inline
@@ -241,8 +242,8 @@ short synthesize( sample_buffer& output )
 				count = sw_synth( output, sound.square_wave, reset );
 				break;
 			
-			case ffMode:
-				count = ff_synth( output, input->size, sound.free_form, reset );
+			case ffMode_16b_samples:
+				count = ff_synth( output, input->size, sound.free_16bs, reset );
 				
 				/*
 					For audio frame gap detection, we're only interested

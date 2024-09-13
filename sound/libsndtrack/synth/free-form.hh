@@ -8,8 +8,13 @@
 
 struct sample_buffer;
 
-typedef struct FFSynthRec ff_buffer;
+namespace sndpipe
+{
+	struct FFSynthRec_16b_samples;
+}
 
-short ff_synth( sample_buffer& output, int size, ff_buffer& rec, bool reset );
+typedef sndpipe::FFSynthRec_16b_samples f2_buffer;
+
+short ff_synth( sample_buffer& output, int size, f2_buffer& rec, bool reset );
 
 #endif
