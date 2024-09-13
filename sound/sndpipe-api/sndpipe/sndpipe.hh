@@ -44,6 +44,8 @@ enum
 	ftMode_flat_buffer = ftMode | 0x0100,  // sound
 	ftMode_flat_update = ftMode | 0x0200,  // admin
 	ftMode_wave_update = ftMode | 0x0300,  // admin
+	
+	ffMode_16b_samples = ffMode | 0x0100,  // sound
 };
 
 struct volume_setting
@@ -81,6 +83,13 @@ struct FTSynthRec_wave_update
 	Byte   channel;      // 0, 1, 2, or 3 for FTSoundRec channel 1, 2, 3, or 4
 	char   _filler;
 	Wave   waveform;
+};
+
+struct FFSynthRec_16b_samples
+{
+	short  mode;
+	Fixed  count;
+	short  waveWords[ 30001 ];
 };
 
 #if __LP64__
