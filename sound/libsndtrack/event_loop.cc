@@ -94,6 +94,7 @@ void convert_freeform( const command_header& header, sound_buffer& sound )
 	uint8_t* p = ff.waveBytes;
 	int16_t* q = f2.waveWords;
 	
+	if ( sound.mode == ffMode )
 	{
 		/*
 			We're transcoding this:
@@ -119,6 +120,17 @@ void convert_freeform( const command_header& header, sound_buffer& sound )
 		}
 		
 		f2.mode = ffMode_16b_samples;
+	}
+	else if ( iota::is_little_endian() )
+	{
+		size /= 2;  // convert byte count to sample count
+		
+		while ( size-- > 0 )
+		{
+			*q = iota::u16_from_big( *q );
+			
+			++q;
+		}
 	}
 }
 
@@ -201,12 +213,18 @@ void read_and_enqueue( int fd, const command_header& header, rt_queue& queue )
 				break;
 			
 			case ffMode:
+			case ffMode_16b_samples:
 				if ( length < sizeof (Fixed) )
 				{
 					take_exception( opcode_length_underrun );
 				}
 				
 				node->size = length - sizeof (Fixed);
+				
+				if ( mode != ffMode )
+				{
+					node->size /= 2;  // convert byte count to sample count
+				}
 				
 				if ( node->size == 0 )
 				{
