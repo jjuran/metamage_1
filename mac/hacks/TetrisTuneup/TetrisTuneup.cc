@@ -99,7 +99,14 @@ static UniversalProcPtr old_TEInit;
 		from division by six of an unsigned 8-bit integer.  In
 		xv68k, the equivalent DIVU.W instruction is faster.
 		
-		For 22 kHz audio, we produce 370 8-bit samples.  Since
+		We also take advantage of a feature that's specific to
+		Advanced Mac Substitute:  The low-order bytes in the
+		sound buffer have been repurposed from controlling the
+		speed of the floppy drive's disk motor (which is a much
+		lower level than what's emulated) to doubling the width
+		of audio samples.  Writing words yields 16-bit output.
+		
+		For 22 kHz audio, we produce 370 16-bit samples.  Since
 		the original synth is expecting 11 kHz output with each
 		sample duplicated, our output rate is twice as frequent,
 		thus the pitch of every note must be lowered an octave.
@@ -180,14 +187,14 @@ void VBLTaskProc_patch_payload()
 				ADDQ.L    #2,A5
 				
 				MOVE.B    (A0)+,D1      // wave_sample = *wave_iter
+				LSL.W     #8,D1
 				ADD.L     D1,D6         // composite_total += wave_sample
 				
 				DBRA      D5,next_channel
 			
 			DIVU.W    #6,D6             // mixed_sample = composite_total / 6
 			
-			MOVE.B    D6,(A1)
-			ADDQ.L    #2,A1
+			MOVE.W    D6,(A1)+
 			
 			DBRA      D7,next_sample
 		
@@ -198,7 +205,7 @@ void VBLTaskProc_patch_payload()
 			A0:     scratch reg, used only locally
 			A4-A6:  initialized per-sample
 			
-			D1:     low byte set per channel, but others must remain zero
+			D1:     low word set per channel, but high word must remain zero
 			A1:     sound buffer iterator
 			A2:     sample count array iterator
 			A3:     refill routine address
