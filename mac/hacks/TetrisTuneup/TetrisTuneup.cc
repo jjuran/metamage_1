@@ -118,8 +118,8 @@ static UniversalProcPtr old_TEInit;
 	Variables:
 		D0:  Scratch reg for the current channel's playback rate.
 		D1:  The next sample from the current instrument waveform.
-		D2:  Unused.
-		D3:  Unused.
+		D2:  The subsequent sample from same.
+		D3:  The fractional part of the sample index.
 		D4:  Unused.
 		D5:  Inner loop counter over six channels.
 		D6:  The composited sum/average of input samples.
@@ -184,10 +184,25 @@ void VBLTaskProc_patch_payload()
 				
 				MOVEA.L   (A4)+,A0      // wave_iter  = *waveform_addrs++
 				ADDA.W    (A5)+,A0      // wave_iter += *sample_indices++ >> 16
-				ADDQ.L    #2,A5
 				
 				MOVE.B    (A0)+,D1      // wave_sample = *wave_iter
 				LSL.W     #8,D1
+				
+				MOVE.W    (A5)+,D3      // sample index fractional part
+				BEQ.S     no_interpolation
+				
+				MOVE.B    (A0),D2       // next sample
+				LSL.W     #8,D2
+				
+				MULU.W    D3,D2         // proportional sample B
+				NEG.W     D3
+				MULU.W    D3,D1         // counter-proportional sample A
+				
+				ADD.L     D2,D1         // interpolated sample
+				CLR.W     D1            // drop fractional part
+				SWAP      D1            // and convert Fixed to integer
+				
+			no_interpolation:
 				ADD.L     D1,D6         // composite_total += wave_sample
 				
 				DBRA      D5,next_channel
@@ -200,7 +215,8 @@ void VBLTaskProc_patch_payload()
 		
 		/*
 			D0:     scratch reg, used only locally
-			D2-D4:  unused
+			D2-D3:  ditto
+			D4:     unused
 			D5-D7:  initialized per-sample or per-pass
 			A0:     scratch reg, used only locally
 			A4-A6:  initialized per-sample
