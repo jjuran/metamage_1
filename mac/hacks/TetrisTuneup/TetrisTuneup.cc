@@ -11,12 +11,8 @@
 	This is an application hot-patch for Tetris
 	that replaces the built-in music synthesizer.
 	
-	The new implementation is largely equivalent
-	to the original, and admittedly not as fast,
-	due to the original's use of self-modifying
-	code.  In the absence of a JIT engine (which
-	would work poorly with self-modifying code),
-	there's little reason to use it.
+	The new implementation produces 22 kHz audio
+	output, compared to 11 kHz from the original.
 	
 */
 
@@ -103,8 +99,10 @@ static UniversalProcPtr old_TEInit;
 		from division by six of an unsigned 8-bit integer.  In
 		xv68k, the equivalent DIVU.W instruction is faster.
 		
-		For 11 kHz audio, we produce 185 8-bit input samples,
-		duplicating each to get 370 output samples.
+		For 22 kHz audio, we produce 370 8-bit samples.  Since
+		the original synth is expecting 11 kHz output with each
+		sample duplicated, our output rate is twice as frequent,
+		thus the pitch of every note must be lowered an octave.
 	
 	Parameters:
 		A3:  The address of the refill routine we have to call.
@@ -118,7 +116,7 @@ static UniversalProcPtr old_TEInit;
 		D4:  Unused.
 		D5:  Inner loop counter over six channels.
 		D6:  The composited sum/average of input samples.
-		D7:  Middle loop counter over 62 or 61 sample pairs per pass.
+		D7:  Middle loop counter over 124 or 122 samples per pass.
 		
 		A0:  Input iterator; points to the next instrument sample.
 		A1:  Output iterator; points to the next buffer sample to fill.
@@ -133,9 +131,9 @@ static
 asm
 void VBLTaskProc_patch_payload()
 {
-	CLR.W     -(SP)                     //             0   (sentinel)
-	PEA       0x003D003C                //     62, 61      (predecremented)
-	MOVEQ     #61,D7                    // 62 sample pairs (predecremented)
+	CLR.W     -(SP)                     //                0 (sentinel)
+	PEA       0x007B0079                //      124, 122    (predecremented)
+	MOVEQ     #123,D7                   // 124 samples      (predecremented)
 	
 	MOVEA.L   SP,A2                     // sample counter array
 	
@@ -189,8 +187,7 @@ void VBLTaskProc_patch_payload()
 			DIVU.W    #6,D6             // mixed_sample = composite_total / 6
 			
 			MOVE.B    D6,(A1)
-			MOVE.B    D6,2(A1)          // output the sample twice
-			ADDQ.L    #4,A1
+			ADDQ.L    #2,A1
 			
 			DBRA      D7,next_sample
 		
@@ -272,6 +269,28 @@ void install_VBLTaskProc_patch( Handle h )
 	}
 }
 
+static inline
+void install_pitch_table_patch( Handle h )
+{
+	enum
+	{
+		// Offsets relative to the start of the 'CODE' resource:
+		
+		offset_to_patch = 0x1b52,
+		
+		octave = 12,
+	};
+	
+	UInt16* p = (UInt16*) (*h + offset_to_patch);
+	
+	if ( *p++ == LEA_PCrel_A3 )
+	{
+		*p -= octave * sizeof (Fixed);
+		
+		HNoPurge( h );
+	}
+}
+
 static
 void TEInit_handler()
 {
@@ -291,6 +310,7 @@ void TEInit_handler()
 			if ( size >= minimum_code_size )
 			{
 				install_VBLTaskProc_patch( h );
+				install_pitch_table_patch( h );
 			}
 		}
 	}
