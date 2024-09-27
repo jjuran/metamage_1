@@ -48,6 +48,34 @@ curve25519_add(bignum25519 out, const bignum25519 a, const bignum25519 b) {
 	out[9] = a[9] + b[9];
 }
 
+#ifdef __MC68K__
+
+#define curve25519_add curve25519_add_68k
+
+/* out = a + b */
+static void
+asm
+curve25519_add(       bignum25519 out : __D2,
+                const bignum25519 a   : __A0,
+                const bignum25519 b   : __A1 )
+{
+	EXG      D2,A2
+	
+	MOVEQ    #9,D1
+	
+loop:
+	MOVE.L   (A0)+,D0
+	ADD.L    (A1)+,D0
+	MOVE.L   D0,(A2)+
+	
+	DBRA     D1,loop
+	
+	EXG      A2,D2
+	RTS
+}
+
+#endif
+
 static void
 curve25519_add_reduce(bignum25519 out, const bignum25519 a, const bignum25519 b) {
 	uint32_t c;
