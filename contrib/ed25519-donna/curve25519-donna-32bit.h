@@ -11,8 +11,11 @@
 typedef uint32_t bignum25519[10];
 typedef uint32_t bignum25519align16[12];
 
-static const uint32_t reduce_mask_25 = (1 << 25) - 1;
-static const uint32_t reduce_mask_26 = (1 << 26) - 1;
+enum
+{
+	reduce_mask_25 = (1 << 25) - 1,
+	reduce_mask_26 = (1 << 26) - 1,
+};
 
 
 /* out = in */
@@ -60,6 +63,47 @@ curve25519_add_reduce(bignum25519 out, const bignum25519 a, const bignum25519 b)
 	out[9] = a[9] + b[9] + c; c = (out[9] >> 25); out[9] &= reduce_mask_25;
 	out[0] += 19 * c;
 }
+
+#ifdef __MC68K__
+
+#define curve25519_add_reduce curve25519_add_reduce_68k
+
+static void
+asm
+curve25519_add_reduce(       bignum25519 out : __D2,
+                       const bignum25519 a   : __A0,
+                       const bignum25519 b   : __A1 )
+{
+	EXG      D2,A2
+	
+	MOVEQ    #0,D0
+	MOVEQ    #4,D1
+	
+loop:
+	ADD.L    (A0)+,D0
+	ADD.L    (A1)+,D0
+	MOVE.L   D0,(A2)
+	ROL.L    #6,D0
+	ANDI.L   #0x3f,D0
+	ANDI.L   #reduce_mask_26,(A2)+
+	
+	ADD.L    (A0)+,D0
+	ADD.L    (A1)+,D0
+	MOVE.L   D0,(A2)
+	ROL.L    #7,D0
+	ANDI.L   #0x7f,D0
+	ANDI.L   #reduce_mask_25,(A2)+
+	
+	DBRA     D1,loop
+	
+	MULU.W   #19,D0
+	ADD.L    D0,-40(A2)
+	
+	EXG      A2,D2
+	RTS
+}
+
+#endif
 
 /* multiples of p */
 static const uint32_t twoP0       = 0x07ffffda;
