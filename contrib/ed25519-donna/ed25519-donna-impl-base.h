@@ -59,7 +59,7 @@ ge25519_double_p1p1(ge25519_p1p1 *r, const ge25519 *p) {
 	curve25519_square(c, p->z);
 	curve25519_add_reduce(c, c, c);
 	curve25519_add(r->x, p->x, p->y);
-	curve25519_square(r->x, r->x);
+	curve25519_square_in_place(r->x);
 	curve25519_add(r->y, b, a);
 	curve25519_sub(r->z, b, a);
 	curve25519_sub_after_basic(r->x, r->x, r->y);
