@@ -44,9 +44,9 @@ namespace vlib
 		Increment/decrement:
 		
 			foo
-			++ bar
+			++bar
 			
-			Assume prefix in a new statement, not postfix.
+			Assume `++bar` is a new statement, not foo's argument.
 		
 		Right brace:
 		
