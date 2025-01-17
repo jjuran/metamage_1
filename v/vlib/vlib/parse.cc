@@ -610,7 +610,7 @@ namespace vlib
 		{
 			bool new_line = false;
 			
-			while (( next_token( p, token ) ))
+			while ( next_token( p, token ) )
 			{
 				if ( token == Token_semicolon )
 				{
