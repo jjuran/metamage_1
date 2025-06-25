@@ -283,6 +283,12 @@ curve25519_square(bignum25519 out, const bignum25519 in) {
 	out[4] = r4;
 }
 
+DONNA_INLINE static void
+curve25519_square_in_place( bignum25519 r )
+{
+	curve25519_square( r, r );
+}
+
 /* Take a little-endian, 32-byte number and expand it into polynomial form */
 DONNA_INLINE static void
 curve25519_expand(bignum25519 out, const unsigned char *in) {
