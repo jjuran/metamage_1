@@ -374,6 +374,20 @@ curve25519_expand(bignum25519 out, const unsigned char in[32]) {
 	out[9] = (                    (x7 >>  6)) & 0x1ffffff;
 }
 
+static void
+curve25519_contract_carry_pass( bignum25519 f )
+{
+	f[1] += f[0] >> 26;  f[0] &= reduce_mask_26;
+	f[2] += f[1] >> 25;  f[1] &= reduce_mask_25;
+	f[3] += f[2] >> 26;  f[2] &= reduce_mask_26;
+	f[4] += f[3] >> 25;  f[3] &= reduce_mask_25;
+	f[5] += f[4] >> 26;  f[4] &= reduce_mask_26;
+	f[6] += f[5] >> 25;  f[5] &= reduce_mask_25;
+	f[7] += f[6] >> 26;  f[6] &= reduce_mask_26;
+	f[8] += f[7] >> 25;  f[7] &= reduce_mask_25;
+	f[9] += f[8] >> 26;  f[8] &= reduce_mask_26;
+}
+
 /* Take a fully reduced polynomial form number and contract it into a
  * little-endian, 32-byte array
  */
@@ -383,15 +397,7 @@ curve25519_contract(unsigned char out[32], const bignum25519 in) {
 	curve25519_copy(f, in);
 
 	#define carry_pass() \
-		f[1] += f[0] >> 26; f[0] &= reduce_mask_26; \
-		f[2] += f[1] >> 25; f[1] &= reduce_mask_25; \
-		f[3] += f[2] >> 26; f[2] &= reduce_mask_26; \
-		f[4] += f[3] >> 25; f[3] &= reduce_mask_25; \
-		f[5] += f[4] >> 26; f[4] &= reduce_mask_26; \
-		f[6] += f[5] >> 25; f[5] &= reduce_mask_25; \
-		f[7] += f[6] >> 26; f[6] &= reduce_mask_26; \
-		f[8] += f[7] >> 25; f[7] &= reduce_mask_25; \
-		f[9] += f[8] >> 26; f[8] &= reduce_mask_26;
+		curve25519_contract_carry_pass( f );
 
 	#define carry_pass_full() \
 		carry_pass() \
