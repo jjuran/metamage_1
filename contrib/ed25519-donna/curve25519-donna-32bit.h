@@ -109,9 +109,13 @@ loop:
 static const uint32_t twoP0       = 0x07ffffda;
 static const uint32_t twoP13579   = 0x03fffffe;
 static const uint32_t twoP2468    = 0x07fffffe;
-static const uint32_t fourP0      = 0x0fffffb4;
-static const uint32_t fourP13579  = 0x07fffffc;
-static const uint32_t fourP2468   = 0x0ffffffc;
+
+enum
+{
+	fourP0     = 0x0fffffb4,
+	fourP13579 = 0x07fffffc,
+	fourP2468  = 0x0ffffffc,
+};
 
 /* out = a - b */
 static void
@@ -145,6 +149,49 @@ curve25519_sub_reduce(bignum25519 out, const bignum25519 a, const bignum25519 b)
 	out[9] = fourP13579 + a[9] - b[9] + c; c = (out[9] >> 25); out[9] &= reduce_mask_25;
 	out[0] += 19 * c;
 }
+
+#ifdef __MC68K__
+
+#define curve25519_sub_reduce curve25519_sub_reduce_68k
+
+static void
+asm
+curve25519_sub_reduce(       bignum25519 out : __D2,
+                       const bignum25519 a   : __A0,
+                       const bignum25519 b   : __A1 )
+{
+	EXG      D2,A2
+	
+	MOVE.L   #(fourP0 - fourP2468),D0
+	MOVEQ    #4,D1
+	
+loop:
+	ADD.L    #fourP2468,D0
+	ADD.L    (A0)+,D0
+	SUB.L    (A1)+,D0
+	MOVE.L   D0,(A2)
+	ROL.L    #6,D0
+	ANDI.L   #0x3f,D0
+	ANDI.L   #reduce_mask_26,(A2)+
+	
+	ADD.L    #fourP13579,D0
+	ADD.L    (A0)+,D0
+	SUB.L    (A1)+,D0
+	MOVE.L   D0,(A2)
+	ROL.L    #7,D0
+	ANDI.L   #0x7f,D0
+	ANDI.L   #reduce_mask_25,(A2)+
+	
+	DBRA     D1,loop
+	
+	MULU.W   #19,D0
+	ADD.L    D0,-40(A2)
+	
+	EXG      A2,D2
+	RTS
+}
+
+#endif
 
 /* out = -a */
 static void
