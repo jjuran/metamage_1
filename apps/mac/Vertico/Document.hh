@@ -1,10 +1,10 @@
 /*
-	Vertico/Document.hh
-	-------------------
+	Document.hh
+	-----------
 */
 
-#ifndef VERTICO_DOCUMENT_HH
-#define VERTICO_DOCUMENT_HH
+#ifndef DOCUMENT_HH
+#define DOCUMENT_HH
 
 // Mac OS
 //#include <Files.h>

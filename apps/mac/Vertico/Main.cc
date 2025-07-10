@@ -1,6 +1,6 @@
 /*
-	Vertico/Main.cc
-	---------------
+	Main.cc
+	-------
 */
 
 // mac-config
@@ -16,7 +16,7 @@
 #include "Pedestal/Commands.hh"
 
 // Vertico
-#include "Vertico/Document.hh"
+#include "Document.hh"
 
 
 #define ARRAY_LEN( a )  a, (sizeof (a) / sizeof *(a))
@@ -63,7 +63,7 @@ namespace Vertico
 }
 
 
-int main(void)
+int main( void )
 {
 	using namespace Vertico;
 	

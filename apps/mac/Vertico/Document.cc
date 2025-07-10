@@ -1,9 +1,9 @@
 /*
-	Vertico/Document.cc
-	-------------------
+	Document.cc
+	-----------
 */
 
-#include "Vertico/Document.hh"
+#include "Document.hh"
 
 // Standard C
 #include <string.h>
@@ -31,7 +31,7 @@
 #include "worldview/Parser.hh"
 
 // Vertico
-#include "Vertico/PortView.hh"
+#include "PortView.hh"
 
 
 namespace Vertico

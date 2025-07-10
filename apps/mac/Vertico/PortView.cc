@@ -1,9 +1,9 @@
 /*
-	Vertico/PortView.cc
-	-------------------
+	PortView.cc
+	-----------
 */
 
-#include "Vertico/PortView.hh"
+#include "PortView.hh"
 
 // Standard C
 #include <string.h>

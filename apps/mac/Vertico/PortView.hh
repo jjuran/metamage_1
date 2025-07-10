@@ -1,10 +1,10 @@
 /*
-	Vertico/PortView.hh
-	-------------------
+	PortView.hh
+	-----------
 */
 
-#ifndef VERTICO_PORTVIEW_HH
-#define VERTICO_PORTVIEW_HH
+#ifndef PORTVIEW_HH
+#define PORTVIEW_HH
 
 // Mac OS X
 #ifdef __APPLE__
