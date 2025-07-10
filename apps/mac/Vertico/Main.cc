@@ -22,51 +22,44 @@
 #define ARRAY_LEN( a )  a, (sizeof (a) / sizeof *(a))
 
 
-namespace Vertico
+namespace Ped = Pedestal;
+
+
+static bool About( Ped::CommandCode )
 {
+	Ped::ShowAboutBox();
 	
-	namespace Ped = Pedestal;
-	
-	
-	static bool About( Ped::CommandCode )
+	return true;
+}
+
+static
+long open_doc( const FSSpec& file )
+{
+	try
 	{
-		Ped::ShowAboutBox();
-		
-		return true;
+		OpenDocument( file );
+	}
+	catch ( ... )
+	{
+		return -1;
 	}
 	
-	static
-	long open_doc( const FSSpec& file )
-	{
-		try
-		{
-			OpenDocument( file );
-		}
-		catch ( ... )
-		{
-			return -1;
-		}
-		
-		return 0;
-	}
+	return 0;
+}
+
+static const mac::app::OSType file_open_types[] = { 'TEXT' };
+
+static
+bool Open( Ped::CommandCode )
+{
+	mac::app::file_open_dialog( ARRAY_LEN( file_open_types ), &open_doc );
 	
-	static const mac::app::OSType file_open_types[] = { 'TEXT' };
-	
-	static
-	bool Open( Ped::CommandCode )
-	{
-		mac::app::file_open_dialog( ARRAY_LEN( file_open_types ), &open_doc );
-		
-		return true;
-	}
-	
+	return true;
 }
 
 
 int main( void )
 {
-	using namespace Vertico;
-	
 	Ped::Application app;
 	
 	const bool apple_events_present =

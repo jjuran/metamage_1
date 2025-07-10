@@ -38,55 +38,50 @@
 #include "worldview/Port.hh"
 
 
-namespace Vertico
+using namespace worldview;
+
+class PortView : public Pedestal::View
 {
-	
-	using namespace worldview;
-	
-	class PortView : public Pedestal::View
-	{
-		private:
-			Rect                         itsBounds;  // port coordinates
-			Scene                        itsScene;
-			Port                         itsPort;
-			Frame                        itsFrame;
-			std::size_t                  itsSelectedContext;
-			GWorldPtr                    itsGWorld;
-			GWorldPtr                    altGWorld;
-		#if CONFIG_COMPOSITING
-			mutable CGImageRef           itsImage;
-		#endif
-			anaglyph_mode                itsAnaglyphMode;
-			
-			// non-copyable
-			PortView           ( const PortView& );
-			PortView& operator=( const PortView& );
+	private:
+		Rect                         itsBounds;  // port coordinates
+		Scene                        itsScene;
+		Port                         itsPort;
+		Frame                        itsFrame;
+		std::size_t                  itsSelectedContext;
+		GWorldPtr                    itsGWorld;
+		GWorldPtr                    altGWorld;
+	#if CONFIG_COMPOSITING
+		mutable CGImageRef           itsImage;
+	#endif
+		anaglyph_mode                itsAnaglyphMode;
 		
-		public:
-			PortView( const Rect& bounds );
-			~PortView();
-			
-			Scene& ItsScene()  { return itsScene; }
-			
-			// Pane management
-			const Rect& Bounds() const  { return itsBounds; }
-			
-			// Event processing
-			bool DispatchCursor( const EventRecord& event );
-			bool MouseDown( const EventRecord& event );
-			bool KeyDown( const EventRecord& event );
-			bool KeyDown( char c );
-			bool DoCommand( Pedestal::CommandCode code )  { return false; }
-			void SetBounds( const Rect& bounds );
-			void Render();
-			void Derive() const;
-			void Update() const;
-			void Draw( const Rect& bounds, bool erasing );
-			void DrawInContext( CGContextRef context, CGRect bounds );
-			void DrawAnaglyphic();
-			void DrawBetter() const;
-	};
+		// non-copyable
+		PortView           ( const PortView& );
+		PortView& operator=( const PortView& );
 	
-}
+	public:
+		PortView( const Rect& bounds );
+		~PortView();
+		
+		Scene& ItsScene()  { return itsScene; }
+		
+		// Pane management
+		const Rect& Bounds() const  { return itsBounds; }
+		
+		// Event processing
+		bool DispatchCursor( const EventRecord& event );
+		bool MouseDown( const EventRecord& event );
+		bool KeyDown( const EventRecord& event );
+		bool KeyDown( char c );
+		bool DoCommand( Pedestal::CommandCode code )  { return false; }
+		void SetBounds( const Rect& bounds );
+		void Render();
+		void Derive() const;
+		void Update() const;
+		void Draw( const Rect& bounds, bool erasing );
+		void DrawInContext( CGContextRef context, CGRect bounds );
+		void DrawAnaglyphic();
+		void DrawBetter() const;
+};
 
 #endif

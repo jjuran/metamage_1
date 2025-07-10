@@ -11,11 +11,6 @@
 struct FSSpec;
 
 
-namespace Vertico
-{
-	
-	void OpenDocument( const FSSpec& file );
-	
-}
+void OpenDocument( const FSSpec& file );
 
 #endif

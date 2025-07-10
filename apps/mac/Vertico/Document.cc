@@ -34,145 +34,140 @@
 #include "PortView.hh"
 
 
-namespace Vertico
+namespace n = nucleus;
+namespace Ped = Pedestal;
+
+using MacPlus::SlurpFile;
+
+
+static inline
+bool has_GetAvailableWindowPositioningBounds()
 {
+	/*
+		Available in CarbonLib 1.3 and Mac OS X 10.0.
+		
+		g++ 3.1 warns about &GetAvailableWindowPositioningBounds
+		always being true, so don't expose the code to it.
+	*/
 	
-	namespace n = nucleus;
-	namespace Ped = Pedestal;
+#if ! TARGET_API_MAC_OSX
 	
-	using MacPlus::SlurpFile;
+	return TARGET_API_MAC_CARBON  &&  &GetAvailableWindowPositioningBounds;
 	
+#endif
 	
-	static inline
-	bool has_GetAvailableWindowPositioningBounds()
+	return true;
+}
+
+static Rect MakeWindowRect()
+{
+	Rect rect;
+	
+	if ( has_GetAvailableWindowPositioningBounds() )
 	{
-		/*
-			Available in CarbonLib 1.3 and Mac OS X 10.0.
-			
-			g++ 3.1 warns about &GetAvailableWindowPositioningBounds
-			always being true, so don't expose the code to it.
-		*/
+		GetAvailableWindowPositioningBounds( GetMainDevice(), &rect );
+	}
+	else
+	{
+		rect = mac::qd::screenBits().bounds;
 		
-	#if ! TARGET_API_MAC_OSX
-		
-		return TARGET_API_MAC_CARBON  &&  &GetAvailableWindowPositioningBounds;
-		
-	#endif
-		
-		return true;
+		rect.top += GetMBarHeight();
 	}
 	
-	static Rect MakeWindowRect()
+	rect.top += 24;  // leave room for title bar
+	
+	UInt16 desktop_width  = rect.right - rect.left;
+	UInt16 desktop_height = rect.bottom - rect.top;
+	
+	UInt16 max_width  = desktop_width - 12;
+	UInt16 max_height = desktop_height - 8;
+	
+	UInt16 length = max_width < max_height ? max_width : max_height;
+	
+	if ( ! TARGET_API_MAC_CARBON  &&  length > 400 )
 	{
-		Rect rect;
-		
-		if ( has_GetAvailableWindowPositioningBounds() )
-		{
-			GetAvailableWindowPositioningBounds( GetMainDevice(), &rect );
-		}
-		else
-		{
-			rect = mac::qd::screenBits().bounds;
-			
-			rect.top += GetMBarHeight();
-		}
-		
-		rect.top += 24;  // leave room for title bar
-		
-		UInt16 desktop_width  = rect.right - rect.left;
-		UInt16 desktop_height = rect.bottom - rect.top;
-		
-		UInt16 max_width  = desktop_width - 12;
-		UInt16 max_height = desktop_height - 8;
-		
-		UInt16 length = max_width < max_height ? max_width : max_height;
-		
-		if ( ! TARGET_API_MAC_CARBON  &&  length > 400 )
-		{
-			length = 400;
-		}
-		
-		UInt16 left_margin = (desktop_width - length) / 2;
-		
-		rect.bottom = rect.top + length;
-		
-		rect.left  = left_margin;
-		rect.right = left_margin + length;
-		
-		return rect;
+		length = 400;
 	}
 	
-	static
-	n::owned< WindowRef > CreateWindow( const Rect& bounds )
+	UInt16 left_margin = (desktop_width - length) / 2;
+	
+	rect.bottom = rect.top + length;
+	
+	rect.left  = left_margin;
+	rect.right = left_margin + length;
+	
+	return rect;
+}
+
+static
+n::owned< WindowRef > CreateWindow( const Rect& bounds )
+{
+	if ( ! TARGET_API_MAC_CARBON )
 	{
-		if ( ! TARGET_API_MAC_CARBON )
-		{
-			return Ped::CreateWindow( bounds, "\p" );
-		}
-		
-		WindowAttributes attrs = kWindowCloseBoxAttribute
-		                       | kWindowResizableAttribute
-		                       | kWindowCollapseBoxAttribute
-		                     #if CONFIG_COMPOSITING
-		                       | kWindowCompositingAttribute
-		                     #endif
-		                     #ifdef MAC_OS_X_VERSION_10_3
-		                       | kWindowAsyncDragAttribute
-		                     #endif
-		                     #ifdef MAC_OS_X_VERSION_10_7
-		                       | kWindowHighResolutionCapableAttribute
-		                     #endif
-		                       ;
-		
-		return Ped::CreateWindow( kDocumentWindowClass, attrs, bounds );
+		return Ped::CreateWindow( bounds, "\p" );
 	}
 	
-	static
-	void LoadFileIntoWindow( const FSSpec& file, WindowRef window )
+	WindowAttributes attrs = kWindowCloseBoxAttribute
+	                       | kWindowResizableAttribute
+	                       | kWindowCollapseBoxAttribute
+	                     #if CONFIG_COMPOSITING
+	                       | kWindowCompositingAttribute
+	                     #endif
+	                     #ifdef MAC_OS_X_VERSION_10_3
+	                       | kWindowAsyncDragAttribute
+	                     #endif
+	                     #ifdef MAC_OS_X_VERSION_10_7
+	                       | kWindowHighResolutionCapableAttribute
+	                     #endif
+	                       ;
+	
+	return Ped::CreateWindow( kDocumentWindowClass, attrs, bounds );
+}
+
+static
+void LoadFileIntoWindow( const FSSpec& file, WindowRef window )
+{
+	using Ped::get_window_view;
+	
+	SetWTitle( window, file.name );
+	
+	mac::app::Window_menu_remove( window );
+	mac::app::Window_menu_insert( window );
+	
+	plus::string s = SlurpFile( file );
+	
+	PortView& view = static_cast< PortView& >( *get_window_view( window ) );
+	
+	Loader loader( view.ItsScene() );
+	
+	const char* data = s.c_str();
+	const char* p    = data;
+	
+	while ( const char* q = strchr( p, '\n' ) )
 	{
-		using Ped::get_window_view;
+		const plus::string& line = s.substr( p - data, q - p );
 		
-		SetWTitle( window, file.name );
+		loader.LoadLine( line );
 		
-		mac::app::Window_menu_remove( window );
-		mac::app::Window_menu_insert( window );
-		
-		plus::string s = SlurpFile( file );
-		
-		PortView& view = static_cast< PortView& >( *get_window_view( window ) );
-		
-		Loader loader( view.ItsScene() );
-		
-		const char* data = s.c_str();
-		const char* p    = data;
-		
-		while ( const char* q = strchr( p, '\n' ) )
-		{
-			const plus::string& line = s.substr( p - data, q - p );
-			
-			loader.LoadLine( line );
-			
-			p = q + 1;
-		}
-		
-		view.Render();
+		p = q + 1;
 	}
 	
-	void OpenDocument( const FSSpec& file )
-	{
-		n::owned< WindowRef > window = CreateWindow( MakeWindowRect() );
-		
-		const Rect& bounds = mac::qd::get_portRect( window );
-		
-		boost::intrusive_ptr< Ped::View > view( new PortView( bounds ) );
-		
-		Ped::set_window_view( window, view.get() );
-		
-		LoadFileIntoWindow( file, window );
-		
-		ShowWindow( window );
-		
-		window.release();
-	}
+	view.Render();
+}
+
+void OpenDocument( const FSSpec& file )
+{
+	n::owned< WindowRef > window = CreateWindow( MakeWindowRect() );
 	
+	const Rect& bounds = mac::qd::get_portRect( window );
+	
+	boost::intrusive_ptr< Ped::View > view( new PortView( bounds ) );
+	
+	Ped::set_window_view( window, view.get() );
+	
+	LoadFileIntoWindow( file, window );
+	
+	ShowWindow( window );
+	
+	window.release();
 }
