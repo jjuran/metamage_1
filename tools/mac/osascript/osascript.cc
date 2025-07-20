@@ -130,16 +130,6 @@ namespace tool
 	namespace p7 = poseven;
 	
 	
-	template < Mac::DescType desiredType >
-	static inline
-	typename Mac::DescType_result< desiredType >::type
-	OSAScriptError( ComponentInstance scriptingComponent, Mac::AEKeyword keyword )
-	{
-		return N::AEGetDescData< desiredType >( N::OSAScriptError( scriptingComponent,
-		                                                           keyword,
-		                                                           desiredType ) );
-	}
-	
 	static inline OSStatus
 	//
 	OSAScriptError_number( ComponentInstance comp )
