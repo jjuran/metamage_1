@@ -143,10 +143,21 @@ namespace tool
 	//
 	OSAScriptError_number( ComponentInstance comp )
 	{
-		const Mac::AEKeyword key = Mac::kOSAErrorNumber;
-		const Mac::DescType type = Mac::typeSInt32;
+		AEDesc desc;
+		SInt32 error;
 		
-		return OSAScriptError< type >( comp, key );
+		OSErr err = OSAScriptError( comp, kOSAErrorNumber, typeSInt32, &desc );
+		
+		if ( err == noErr )
+		{
+			err = AEGetDescData( &desc, &error, typeSInt32 );
+			
+			AEDisposeDesc( &desc );
+		}
+		
+		Mac::ThrowOSStatus( err );
+		
+		return error;
 	}
 	
 	static inline nucleus::mutable_string
