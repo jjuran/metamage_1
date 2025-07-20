@@ -33,6 +33,7 @@
 
 // plus
 #include "plus/mac_utf8.hh"
+#include "plus/var_string.hh"
 
 // Debug
 #include "debug/assert.hh"
@@ -160,20 +161,39 @@ namespace tool
 		return error;
 	}
 	
-	static inline nucleus::mutable_string
-	//
+	static inline
+	plus::string
 	OSAScriptError_string( ComponentInstance comp )
 	{
-		const Mac::AEKeyword key = Mac::kOSAErrorMessage;
-		const Mac::DescType type = Mac::typeText;
+		AEDesc desc;
 		
-		return OSAScriptError< type >( comp, key );
+		plus::string error;
+		
+		OSErr err = OSAScriptError( comp, kOSAErrorMessage, typeText, &desc );
+		
+		if ( err == noErr )
+		{
+			Size size = AEGetDescDataSize( &desc );
+			
+			err = memFullErr;
+			
+			if ( char* p = error.reset_nothrow( size ) )
+			{
+				err = AEGetDescData( &desc, p, typeText );
+			}
+			
+			AEDisposeDesc( &desc );
+		}
+		
+		Mac::ThrowOSStatus( err );
+		
+		return error;
 	}
 	
 	static void ReportAndThrowScriptError( ComponentInstance comp, const char* step )
 	{
-		SInt16                   errorNumber  = OSAScriptError_number( comp );
-		nucleus::mutable_string  errorMessage = OSAScriptError_string( comp );
+		SInt16            errorNumber  = OSAScriptError_number( comp );
+		plus::var_string  errorMessage = OSAScriptError_string( comp );
 		
 		if ( errorNumber < 0 )
 		{
