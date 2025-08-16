@@ -6,12 +6,12 @@
 #ifndef METROWERKS_OBJECTFILE_HH
 #define METROWERKS_OBJECTFILE_HH
 
+// Standard C
+#include <stdint.h>
+
 
 namespace metrowerks
 {
-	
-	typedef unsigned long uint32_t;
-	
 	
 	enum magic_number_t
 	{
