@@ -9,17 +9,20 @@
 // Standard C
 #include <stdint.h>
 
+// iota
+#include "iota/typed_enum.hh"
+
 
 namespace metrowerks
 {
 	
-	enum magic_number_t
+	TYPED_ENUM( magic_number_t, uint32_t )
 	{
 		object_file_magic   = 'MWOB',
 		runtime_block_magic = 0xfeedbead
 	};
 	
-	enum cpu_architecture
+	TYPED_ENUM( cpu_architecture, uint32_t )
 	{
 		cpu_unknown = 0,
 		
@@ -27,7 +30,7 @@ namespace metrowerks
 		cpu_powerpc = 'PPC '
 	};
 	
-	enum runtime_architecture
+	TYPED_ENUM( runtime_architecture, uint32_t )
 	{
 		runtime_native = 0,
 		runtime_cfm68k = 1
