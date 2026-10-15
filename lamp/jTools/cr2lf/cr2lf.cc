@@ -6,11 +6,11 @@
 // Standard C
 #include <errno.h>
 
-// Standard C++
-#include <algorithm>
-
 // POSIX
 #include <unistd.h>
+
+// gear
+#include "gear/replace.hh"
 
 
 #pragma exceptions off
@@ -35,7 +35,7 @@ int main( int argc, const char *const argv[] )
 			return 1;
 		}
 		
-		std::replace( data, data + bytes_read, '\r', '\n' );
+		gear::replace_bytes( data, bytes_read, '\r', '\n' );
 		
 		int bytes_written = write( STDOUT_FILENO, data, bytes_read );
 		
