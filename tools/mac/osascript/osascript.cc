@@ -3,9 +3,6 @@
 	------------
 */
 
-// Standard C++
-#include <algorithm>
-
 // Standard C
 #include <stdio.h>
 #include <string.h>
@@ -18,6 +15,9 @@
 
 // more-libc
 #include "more/string.h"
+
+// gear
+#include "gear/replace.hh"
 
 // command
 #include "command/get_option.hh"
@@ -208,7 +208,7 @@ namespace tool
 		
 		// AppleScript 1.4.3 (in 9.0.4) hates linefeeds (1.8.3 in 9.2 is ok)
 		
-		std::replace( data, data + size, '\n', '\r' );
+		gear::replace_bytes( data, size, '\n', '\r' );
 		
 		return result;
 	}
