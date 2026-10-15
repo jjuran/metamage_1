@@ -5,8 +5,8 @@
 
 #include "TestEdit/Document.hh"
 
-// Standard C++
-#include <algorithm>
+// gear
+#include "gear/replace.hh"
 
 // mac-file-utils
 #include "mac_file/file_traits.hh"
@@ -73,10 +73,10 @@ namespace TestEdit
 					if ( n_read == size )
 					{
 						// Allow LF newlines
-						std::replace( p,
-						              p + n_read,
-						              '\n',
-						              '\r' );
+						gear::replace_bytes( p,
+						                     n_read,
+						                     '\n',
+						                     '\r' );
 					}
 					else
 					{
