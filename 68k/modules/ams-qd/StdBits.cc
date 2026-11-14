@@ -197,43 +197,21 @@ pascal void StdBits_patch( const BitMap*  srcBits,
 		
 		const int tmpRowBytes = width / 16u * 2 + 4;  // include a 2-byte margin
 		
-		Size size = mulu_w( tmpRowBytes, n_rows );
+		buffered_bits.rowBytes      = tmpRowBytes;
+		buffered_bits.bounds.bottom = n_rows;
 		
-		SetHandleSize( buffer, size );
+		src = shift_bits( &buffered_bits,
+		                  src,
+		                  srcRowBytes,
+		                  buffer,
+		                  srcLeft,
+		                  dstLeft );
 		
-		Ptr tmp = *buffer;
-		
-		fast_memset( tmp, '\0', size );
-		
-		int skip_delta = srcSkip - dstSkip;
-		
-		Ptr tmp1 = tmp + (skip_delta < 0);
-		
-		int readable_src_row_bytes = srcRowBytes - srcLeft / 8u;
-		
-		int blit_width = tmpRowBytes - 1;
-		
-		if ( blit_width > readable_src_row_bytes )
-		{
-			blit_width = readable_src_row_bytes;
-		}
-		
-		blit_bytes( src, srcRowBytes, tmp1, tmpRowBytes, blit_width, n_rows );
-		
-		fast_lshift( tmp, size, skip_delta & 0x7 );
-		
-		src         = tmp;
 		srcRowBytes = tmpRowBytes;
 		
-		const Rect bounds = { 0, 0, n_rows, width };
-		
-		buffered_bits_rect = bounds;
+		buffered_bits_rect = buffered_bits.bounds;
 		
 		OffsetRect( &buffered_bits_rect, dstSkip - clippedLeft, -clippedTop );
-		
-		buffered_bits.baseAddr = tmp;  // no locking needed yet
-		buffered_bits.rowBytes = tmpRowBytes;
-		buffered_bits.bounds   = bounds;
 		
 		srcBits = &buffered_bits;
 		srcRect = &buffered_bits_rect;

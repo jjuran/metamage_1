@@ -10,9 +10,17 @@
 struct BitMap;
 struct MacRegion;
 
-typedef char*  Ptr;
+typedef char*   Ptr;
+typedef char**  Handle;
 
 typedef MacRegion**  RgnHandle;
+
+Ptr shift_bits( BitMap*  tmpBits,
+                Ptr      src,
+                short    srcRowBytes,
+                Handle   tmpBuffer,
+                short    srcLeft,
+                short    dstLeft );
 
 void blit_sector( Ptr    src,
                   short  src_stride,

@@ -24,6 +24,55 @@
 
 typedef unsigned char Byte;
 
+Ptr shift_bits( BitMap*  tmpBits,
+                Ptr      src,
+                short    srcRowBytes,
+                Handle   tmpBuffer,
+                short    srcLeft,
+                short    dstLeft )
+{
+	short tmpRowBytes = tmpBits->rowBytes;
+	short n_rows      = tmpBits->bounds.bottom;
+	
+	Size size = mulu_w( tmpRowBytes, n_rows );
+	
+	SetHandleSize( tmpBuffer, size );
+	
+	Ptr tmp = *tmpBuffer;
+	
+	fast_memset( tmp, '\0', size );
+	
+	const short srcSkip = srcLeft & 0x7;
+	const short dstSkip = dstLeft & 0x7;
+	
+	int skip_delta = srcSkip - dstSkip;
+	
+	Ptr tmp1 = tmp + (skip_delta < 0);
+	
+	int readable_src_row_bytes = srcRowBytes - srcLeft / 8u;
+	
+	int blit_width = tmpRowBytes - 1;
+	
+	if ( blit_width > readable_src_row_bytes )
+	{
+		blit_width = readable_src_row_bytes;
+	}
+	
+	blit_bytes( src, srcRowBytes, tmp1, tmpRowBytes, blit_width, n_rows );
+	
+	fast_lshift( tmp, size, skip_delta & 0x7 );
+	
+	tmpBits->baseAddr = tmp;  // no locking needed yet
+//	tmpBits->rowBytes = tmpRowBytes;
+	
+	tmpBits->bounds.top  = 0;
+	tmpBits->bounds.left = 0;
+//	tmpBits->bounds.bottom = n_rows;
+	tmpBits->bounds.right  = blit_width * 8;
+	
+	return tmp;
+}
+
 void blit_sector( Ptr    src,
                   short  src_stride,
                   Ptr    dst,
