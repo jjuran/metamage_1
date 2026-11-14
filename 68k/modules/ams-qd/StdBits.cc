@@ -344,11 +344,9 @@ pascal void StdBits_patch( const BitMap*  srcBits,
 		src         = tmp;
 		srcRowBytes = tmpRowBytes;
 		
-		const Rect bounds = { 0, 0, n_rows, tmpRowBytes };
+		const Rect bounds = { 0, 0, n_rows, width };
 		
 		buffered_bits_rect = bounds;
-		
-		buffered_bits_rect.right = width;
 		
 		OffsetRect( &buffered_bits_rect, dstSkip - clippedLeft, -clippedTop );
 		
