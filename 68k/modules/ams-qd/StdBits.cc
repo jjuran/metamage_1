@@ -261,14 +261,12 @@ pascal void StdBits_patch( const BitMap*  srcBits,
 		return;
 	}
 	
+	const BitMap* const dstBits = &port.portBits;
+	
 	redraw_lock lock( port.portBits, *dstRect, *srcBits, *srcRect );
 	
 	const uint16_t clippedTop  = clipRect.top  - dstRect->top;
 	const uint16_t clippedLeft = clipRect.left - dstRect->left;
-	
-	QDGlobals& qd = get_QDGlobals();
-	
-	const BitMap* const dstBits = &qd.thePort->portBits;
 	
 	const short srcTop = srcRect->top + clippedTop - srcBits->bounds.top;
 	const short dstTop = dstRect->top + clippedTop - dstBits->bounds.top;
