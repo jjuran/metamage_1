@@ -187,16 +187,4 @@ pascal void CopyMask_patch( const BitMap*  srcBits,
 		                  srcOr,
 		                  clipRgn );
 	}
-	
-	return;
-	
-	static RgnHandle maskRgn = (scoped_zone(), NewRgn());
-	
-	BitMapToRegion( maskRgn, maskBits );
-	
-	OffsetRgn( maskRgn,
-	           dstRect->left - srcRect->left,
-	           dstRect->top  - srcRect->top );
-	
-	CopyBits( srcBits,  dstBits, srcRect,  dstRect, srcCopy, maskRgn );
 }
