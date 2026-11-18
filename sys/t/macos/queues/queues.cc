@@ -1,6 +1,6 @@
 /*
-	queues.mac.cc
-	-------------
+	queues.cc
+	---------
 */
 
 // Mac OS X
@@ -149,7 +149,7 @@ void three()
 
 int main( int argc, char** argv )
 {
-	tap::start( "queues.mac", n_tests );
+	tap::start( "queues", n_tests );
 	
 	empty();
 	one();

@@ -1,6 +1,6 @@
 /*
-	SoundDriver.mac.cc
-	------------------
+	SoundDriver-test.cc
+	-------------------
 */
 
 // Mac OS X
@@ -71,7 +71,7 @@ void zero_duration()
 
 int main( int argc, char** argv )
 {
-	tap::start( "SoundDriver.mac", n_tests );
+	tap::start( "SoundDriver-test", n_tests );
 	
 	zero_duration();
 	

@@ -1,6 +1,6 @@
 /*
-	pen-state.mac.cc
-	----------------
+	pen-state.cc
+	------------
 */
 
 // Mac OS
@@ -112,7 +112,7 @@ static void get_set()
 
 int main( int argc, char** argv )
 {
-	tap::start( "pen-state.mac", n_tests );
+	tap::start( "pen-state", n_tests );
 	
 	init();
 	

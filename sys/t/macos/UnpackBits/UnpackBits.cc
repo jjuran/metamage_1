@@ -1,6 +1,6 @@
 /*
-	UnpackBits.mac.cc
-	-----------------
+	UnpackBits.cc
+	-------------
 */
 
 // Mac OS X
@@ -89,7 +89,7 @@ void unpack()
 
 int main( int argc, char** argv )
 {
-	tap::start( "UnpackBits.mac", n_tests );
+	tap::start( "UnpackBits", n_tests );
 	
 	unpack();
 	

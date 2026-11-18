@@ -1,6 +1,6 @@
 /*
-	SectRgn.mac.cc
-	--------------
+	SectRgn.cc
+	----------
 */
 
 // Mac OS
@@ -74,7 +74,7 @@ static void menu_bottom()
 
 int main( int argc, char** argv )
 {
-	tap::start( "SectRgn.mac", n_tests );
+	tap::start( "SectRgn", n_tests );
 	
 	init();
 	

@@ -1,6 +1,6 @@
 /*
-	region-math.mac.cc
-	------------------
+	region-math.cc
+	--------------
 */
 
 // Mac OS X
@@ -379,7 +379,7 @@ static void complex()
 
 int main( int argc, char** argv )
 {
-	tap::start( "region-math.mac", n_tests );
+	tap::start( "region-math", n_tests );
 	
 	empty();
 	unary();

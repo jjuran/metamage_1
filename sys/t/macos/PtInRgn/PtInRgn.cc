@@ -1,6 +1,6 @@
 /*
-	PtInRgn.mac.cc
-	--------------
+	PtInRgn.cc
+	----------
 */
 
 // Mac OS X
@@ -83,7 +83,7 @@ static void pt_in_rgn()
 
 int main( int argc, char** argv )
 {
-	tap::start( "PtInRgn.mac", n_tests );
+	tap::start( "PtInRgn", n_tests );
 	
 	pt_in_rgn();
 	

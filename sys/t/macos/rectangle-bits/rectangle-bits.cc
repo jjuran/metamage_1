@@ -1,6 +1,6 @@
 /*
-	rectangle-bits.mac.cc
-	---------------------
+	rectangle-bits.cc
+	-----------------
 */
 
 // Mac OS
@@ -861,7 +861,7 @@ static void fills( const char* base, const Rect& bounds )
 
 int main( int argc, char** argv )
 {
-	tap::start( "rectangle-bits.mac", n_tests );
+	tap::start( "rectangle-bits", n_tests );
 	
 	init();
 	

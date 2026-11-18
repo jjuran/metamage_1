@@ -1,6 +1,6 @@
 /*
-	bitmap-to-region.mac.cc
-	-----------------------
+	bitmap-to-region.cc
+	-------------------
 */
 
 // Mac OS
@@ -339,7 +339,7 @@ static void splat()
 
 int main( int argc, char** argv )
 {
-	tap::start( "bitmap-to-region.mac", n_tests );
+	tap::start( "bitmap-to-region", n_tests );
 	
 	init();
 	

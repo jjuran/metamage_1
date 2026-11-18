@@ -1,6 +1,6 @@
 /*
-	handles.mac.cc
-	--------------
+	handles.cc
+	----------
 */
 
 // Mac OS X
@@ -252,7 +252,7 @@ static void errors()
 
 int main( int argc, char** argv )
 {
-	tap::start( "handles.mac", n_tests );
+	tap::start( "handles", n_tests );
 	
 	new_empty();
 	

@@ -1,6 +1,6 @@
 /*
-	rectangle-math.mac.cc
-	---------------------
+	rectangle-math.cc
+	-----------------
 */
 
 // Mac OS X
@@ -205,7 +205,7 @@ static void border()
 
 int main( int argc, char** argv )
 {
-	tap::start( "rectangle-math.mac", n_tests );
+	tap::start( "rectangle-math", n_tests );
 	
 	basics();
 	shifts();

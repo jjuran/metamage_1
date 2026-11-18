@@ -1,6 +1,6 @@
 /*
-	lines.mac.cc
-	------------
+	lines.cc
+	--------
 */
 
 // Mac OS
@@ -1198,7 +1198,7 @@ void uneven_3_1_pen_3_3( const char* base, const Rect& bounds )
 
 int main( int argc, char** argv )
 {
-	tap::start( "lines.mac", n_tests );
+	tap::start( "lines", n_tests );
 	
 	init();
 	

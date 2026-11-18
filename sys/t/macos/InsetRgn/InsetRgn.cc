@@ -1,6 +1,6 @@
 /*
-	InsetRgn.mac.cc
-	---------------
+	InsetRgn.cc
+	-----------
 */
 
 // Mac OS
@@ -57,7 +57,7 @@ void dot()
 
 int main( int argc, char** argv )
 {
-	tap::start( "InsetRgn.mac", n_tests );
+	tap::start( "InsetRgn", n_tests );
 	
 	dot();
 	

@@ -1,6 +1,6 @@
 /*
-	clipping.mac.cc
-	---------------
+	clipping.cc
+	-----------
 */
 
 // Mac OS
@@ -286,7 +286,7 @@ static void clip_rgn( const char* base, const Rect& bounds )
 
 int main( int argc, char** argv )
 {
-	tap::start( "clipping.mac", n_tests );
+	tap::start( "clipping", n_tests );
 	
 	init();
 	

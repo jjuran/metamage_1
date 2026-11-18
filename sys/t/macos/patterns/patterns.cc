@@ -1,6 +1,6 @@
 /*
-	patterns.mac.cc
-	---------------
+	patterns.cc
+	-----------
 */
 
 // Mac OS
@@ -162,7 +162,7 @@ static void penmode( const char* base, const Rect& bounds )
 
 int main( int argc, char** argv )
 {
-	tap::start( "patterns.mac", n_tests );
+	tap::start( "patterns", n_tests );
 	
 	init();
 	
