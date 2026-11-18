@@ -207,8 +207,6 @@ static void init()
 	
 	OpenPort( testing_grafPort );
 	
-	PortSize( 32, 32 );
-	
 	char* mem = (char*) malloc( icon_bytes );
 	
 	BitMap bitmap = { mem, icon_rowBytes, { 0, 0, icon_height, icon_width } };
