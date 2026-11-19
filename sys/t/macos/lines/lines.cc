@@ -24,9 +24,6 @@
 static const unsigned n_tests = 5 + 5 + 8 + 8 + 8 + 8 + 8;
 
 
-#define _ 0
-#define X 1
-
 #define EXPECT_ICONS( a, b )  EXPECT_CMP( a, icon_bytes, b, icon_bytes )
 
 

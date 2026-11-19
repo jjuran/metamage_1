@@ -27,9 +27,6 @@
 static const unsigned n_tests = 10 + 6 + 4 + 7;
 
 
-#define _ 0
-#define X 1
-
 #define EXPECT_RECTS( a, b )  EXPECT_CMP( &a, 8, &b, 8 )
 #define EXPECT_ICONS( a, b )  EXPECT_CMP( a, icon_bytes, b, icon_bytes )
 
