@@ -319,6 +319,13 @@ void lines()
 static
 void bits()
 {
+	CopyMask( &testing_grafPort->portBits,
+	          &testing_grafPort->portBits,
+	          &testing_grafPort->portBits,
+	          &testing_grafPort->portRect,
+	          &testing_grafPort->portRect,
+	          &testing_grafPort->portRect );
+	
 	CopyBits( &testing_grafPort->portBits,
 	          &testing_grafPort->portBits,
 	          &testing_grafPort->portRect,

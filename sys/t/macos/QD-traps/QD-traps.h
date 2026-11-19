@@ -70,3 +70,5 @@ X( OpenRgn  )
 X( CloseRgn )
 X( OpenPoly  )
 X( ClosePoly )
+
+X( CopyMask )
