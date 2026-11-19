@@ -27,6 +27,8 @@ static const unsigned n_tests = 5 + 5 + 8 + 8 + 8 + 8 + 8;
 #define EXPECT_ICONS( a, b )  EXPECT_CMP( a, icon_bytes, b, icon_bytes )
 
 
+GrafPtr WMgrPort : 0x09DE;
+
 static inline
 int rowBytes_from_bitwidth( int bits )
 {
@@ -1037,7 +1039,10 @@ void init()
 static
 void term()
 {
-	SetPort( NULL );
+	if ( WMgrPort )
+	{
+		SetPort( WMgrPort );
+	}
 	
 	if ( testing_grafPort != NULL )
 	{

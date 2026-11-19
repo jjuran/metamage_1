@@ -27,6 +27,8 @@ static const unsigned n_tests = 1 + 1 + 1;
 #define EXPECT_ICONS( a, b )  EXPECT_CMP( a, icon_bytes, b, icon_bytes )
 
 
+GrafPtr WMgrPort : 0x09DE;
+
 struct icon
 {
 	uint32_t rows[ 32 ];
@@ -104,7 +106,10 @@ static void init()
 
 static void term()
 {
-	SetPort( NULL );
+	if ( WMgrPort )
+	{
+		SetPort( WMgrPort );
+	}
 	
 	if ( testing_grafPort != NULL )
 	{

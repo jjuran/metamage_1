@@ -189,7 +189,10 @@ void term()
 	#include "QD-traps.h"
 	#undef X
 	
-	SetPort( NULL );
+	if ( WMgrPort )
+	{
+		SetPort( WMgrPort );
+	}
 	
 	if ( testing_grafPort != NULL )
 	{

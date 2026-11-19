@@ -31,6 +31,8 @@ static const unsigned n_tests = 2 + 4 + 8 + 2;
         EXPECT_CMP( *(rgn), (rgn)[0]->rgnSize, (mem), sizeof (mem) )
 
 
+GrafPtr WMgrPort : 0x09DE;
+
 static inline int rowBytes_from_bitwidth( int bits )
 {
 	return (bits + 15) / 16 * 2;
@@ -67,7 +69,10 @@ static void init()
 
 static void term()
 {
-	SetPort( NULL );
+	if ( WMgrPort )
+	{
+		SetPort( WMgrPort );
+	}
 	
 	if ( testing_grafPort != NULL )
 	{

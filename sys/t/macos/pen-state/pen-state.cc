@@ -24,6 +24,8 @@ static const unsigned n_tests = 11;
 #define EXPECT_PENSTATE( a, b )  EXPECT_CMP( &a, sizeof (PenState), &b, sizeof (PenState) )
 
 
+GrafPtr WMgrPort : 0x09DE;
+
 QDGlobals qd;
 
 static GrafPtr testing_grafPort;
@@ -39,7 +41,10 @@ static void init()
 
 static void term()
 {
-	SetPort( NULL );
+	if ( WMgrPort )
+	{
+		SetPort( WMgrPort );
+	}
 	
 	if ( testing_grafPort != NULL )
 	{
