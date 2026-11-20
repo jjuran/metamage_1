@@ -108,7 +108,7 @@ namespace gear
 	                                     const char*  _default = 0,
 	                                     bool         negated  = false )
 	{
-		return find_first_match( p, p + length, pattern, _default );
+		return find_first_match( p, p + length, pattern, _default, negated );
 	}
 	
 	template < class Pattern >
@@ -118,7 +118,7 @@ namespace gear
 	                                    const char*  _default = 0,
 	                                    bool         negated  = false )
 	{
-		return find_last_match( p, p + length, pattern, _default );
+		return find_last_match( p, p + length, pattern, _default, negated );
 	}
 	
 	
