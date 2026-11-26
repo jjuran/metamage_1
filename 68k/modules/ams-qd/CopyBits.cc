@@ -29,6 +29,8 @@ GrafPtr new_port()
 	
 	OpenPort( port );
 	
+	CopyRgn( port->clipRgn, port->visRgn );
+	
 	return port;
 }
 

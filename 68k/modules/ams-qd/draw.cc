@@ -25,11 +25,7 @@ void get_refined_clip_region( const GrafPort&  port,
 	
 	RectRgn( result, &clipRect );
 	
-	if ( port.portBits.baseAddr == ScrnBase )
-	{
-		SectRgn( port.visRgn, result, result );
-	}
-	
+	SectRgn( port.visRgn,  result, result );
 	SectRgn( port.clipRgn, result, result );
 }
 
