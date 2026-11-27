@@ -83,6 +83,13 @@ pascal void InitGraf_patch( GrafPtr* thePort_ptr )
 	qd.screenBits.rowBytes = ScreenRow;
 	qd.screenBits.bounds   = CrsrPin;
 	
+	if ( ScreenRow == 0 )
+	{
+		fast_memcpy( &qd.screenBits.bounds,
+		             &private_qd.wideData.rgnBBox,
+		             sizeof (Rect) );
+	}
+	
 	fast_memcpy( &qd.arrow, &arrow_cursor, sizeof arrow_cursor );
 	
 	set_Pattern( qd.dkGray, 0x77DD77DD );
