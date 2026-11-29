@@ -15,6 +15,10 @@ namespace qd  {
 	
 	typedef long rect_size_t;
 	
+#ifdef __MC68K__
+	#pragma parameter rect_size( __A0 )
+#endif
+	
 	rect_size_t rect_size( const Rect& rect );
 	
 	inline
