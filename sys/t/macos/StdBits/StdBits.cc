@@ -18,7 +18,7 @@
 #pragma exceptions off
 
 
-static const unsigned n_tests = 4;
+static const unsigned n_tests = 4 + 1;
 
 
 #define EXPECT_BITS( a, b )  EXPECT_CMP( a, bits_bytes, b, bits_bytes )
@@ -288,6 +288,37 @@ void stdbits_subrect( int s_dh, int s_dv,
 	EXPECT_BITS( dstBits.baseAddr, expected );
 }
 
+static
+void ultrawide()
+{
+	enum
+	{
+		rowBytes = 8192,
+	};
+	
+	Ptr alloc = NewPtrClear( rowBytes * 2 );
+	
+	Ptr p = alloc;
+	Ptr q = alloc + rowBytes;
+	
+	for ( int i = 0;  i < rowBytes;  ++i )
+	{
+		p[ i ] = i;
+	}
+	
+	BitMap wide = { alloc, rowBytes, { 0, -32767, 2, 32767 } };
+	
+	Rect srcRect = { 0, -32767, 1, 32767 };
+	Rect dstRect = { 1, -32767, 2, 32767 };
+	
+	CopyBits( &wide, &wide, &srcRect, &dstRect, srcCopy, NULL );
+	
+	p[ rowBytes - 1 ] = 0xFC;
+	
+	EXPECT_CMP( q, rowBytes, p, rowBytes );
+	
+	DisposePtr( alloc );
+}
 
 int main( int argc, char** argv )
 {
@@ -300,6 +331,8 @@ int main( int argc, char** argv )
 	stdbits_subrect( 1, 0, 0, 0, blit_1_0_0_0 );
 	stdbits_subrect( 0, 4, 0, 0, blit_0_4_0_0 );
 	stdbits_subrect( 0, 0, 0, 4, blit_0_0_0_4 );
+	
+	ultrawide();
 	
 	term();
 	
