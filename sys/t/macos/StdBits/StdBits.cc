@@ -18,7 +18,7 @@
 #pragma exceptions off
 
 
-static const unsigned n_tests = 4 + 1;
+static const unsigned n_tests = 4 + 1 + 3;
 
 
 #define EXPECT_BITS( a, b )  EXPECT_CMP( a, bits_bytes, b, bits_bytes )
@@ -320,6 +320,54 @@ void ultrawide()
 	DisposePtr( alloc );
 }
 
+static
+void ultratall()
+{
+	enum
+	{
+		rowBytes = 2,
+		
+		byte_size = rowBytes * 65534,
+	};
+	
+	Ptr alloc = NewPtrClear( byte_size );
+	
+	Ptr p = alloc;
+	
+	for ( int i = 0;  i < byte_size;  ++i )
+	{
+		p[ i ] = i;
+	}
+	
+	/*
+		Rect height is apparently signed.  If the
+		height exceeds 32767, no blitting occurs.
+	*/
+	
+	BitMap tall = { alloc, rowBytes, { -32767, 0, 32767, 16 } };
+	
+	Rect srcRect = { -32767, 0, 32767,  8 };
+	Rect dstRect = { -32767, 8, 32767, 16 };
+	
+	CopyBits( &tall, &tall, &srcRect, &dstRect, srcCopy, NULL );
+	
+	EXPECT_CMP( p, 8, "\x00\x01\x02\x03\x04\x05\x06\x07", 8 );
+	
+	srcRect.bottom = 1;
+	dstRect.bottom = 1;
+	
+	EXPECT_CMP( p, 8, "\x00\x01\x02\x03\x04\x05\x06\x07", 8 );
+	
+	srcRect.bottom = 0;
+	dstRect.bottom = 0;
+	
+	CopyBits( &tall, &tall, &srcRect, &dstRect, srcCopy, NULL );
+	
+	EXPECT_CMP( p, 8, "\x00\x00\x02\x02\x04\x04\x06\x06", 8 );
+	
+	DisposePtr( alloc );
+}
+
 int main( int argc, char** argv )
 {
 	tap::start( "StdBits", n_tests );
@@ -333,6 +381,7 @@ int main( int argc, char** argv )
 	stdbits_subrect( 0, 0, 0, 4, blit_0_0_0_4 );
 	
 	ultrawide();
+	ultratall();
 	
 	term();
 	
