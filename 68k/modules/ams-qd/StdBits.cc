@@ -253,10 +253,10 @@ pascal void StdBits_patch( const BitMap*  srcBits,
 	
 	const Rect clipRect = clipRgn[0]->rgnBBox;
 	
-	uint16_t n_rows = clipRect.bottom - clipRect.top;
+	int16_t  n_rows = clipRect.bottom - clipRect.top;
 	uint16_t width  = clipRect.right - clipRect.left;
 	
-	if ( width == 0  || n_rows == 0 )
+	if ( width == 0  ||  n_rows <= 0 )
 	{
 		return;
 	}
