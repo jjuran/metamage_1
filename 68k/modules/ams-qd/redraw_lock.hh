@@ -25,9 +25,6 @@ class redraw_lock
 	public:
 		redraw_lock( const BitMap& bitmap, const Rect& workArea );
 		
-		redraw_lock( const BitMap& bits1, const Rect& rect1,
-		             const BitMap& bits2, const Rect& rect2 );
-		
 		~redraw_lock();
 };
 

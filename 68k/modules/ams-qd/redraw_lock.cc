@@ -16,7 +16,6 @@
 
 
 char* ScrnBase : 0x0824;
-Rect  CrsrPin  : 0x0834;
 
 
 static inline
@@ -34,38 +33,6 @@ redraw_lock::redraw_lock( const BitMap& bitmap, const Rect& workArea )
 		lock_screen();
 		
 		JShieldCursor( &workArea, *(const Point*) &bitmap.bounds );
-	}
-}
-
-redraw_lock::redraw_lock( const BitMap& bits1, const Rect& rect1,
-                          const BitMap& bits2, const Rect& rect2 )
-:
-	locked( onscreen( bits1 )  ||  onscreen( bits2 ) )
-{
-	if ( locked )
-	{
-		lock_screen();
-		
-		if ( ! onscreen( bits2 ) )
-		{
-			// Blitting to screen
-			
-			JShieldCursor( &rect1, *(const Point*) &bits1.bounds );
-		}
-		else if ( ! onscreen( bits1 ) )
-		{
-			// Blitting from screen
-			
-			JShieldCursor( &rect2, *(const Point*) &bits2.bounds );
-		}
-		else
-		{
-			// Blitting within screen
-			
-			Point no_offset = {};
-			
-			JShieldCursor( &CrsrPin, no_offset );
-		}
 	}
 }
 
