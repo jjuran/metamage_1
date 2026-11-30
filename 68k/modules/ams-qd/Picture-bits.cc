@@ -16,6 +16,9 @@
 // mac-glue-utils
 #include "mac_glue/Memory.hh"
 
+// mac-qd-utils
+#include "mac_qd/rect_size.hh"
+
 // log-of-war
 #include "logofwar/report.hh"
 
@@ -211,17 +214,22 @@ void save_bits_to_picture( Handle         picSave,
                            short          mode,
                            MacRegion**    maskRgn )
 {
-	const UInt16 height = srcRect->bottom - srcRect->top;
-	const UInt16 width  = srcRect->right - srcRect->left;
+	using mac::qd::rect_height;
+	using mac::qd::rect_size;
+	using mac::qd::rect_size_t;
+	using mac::qd::rect_width;
 	
-	const UInt16 dst_height = dstRect->bottom - dstRect->top;
-	const UInt16 dst_width  = dstRect->right - dstRect->left;
+	const rect_size_t srcSize = rect_size( srcRect );
+	const rect_size_t dstSize = rect_size( dstRect );
 	
-	if ( dst_height != height  ||  dst_width != width )
+	if ( srcSize != dstSize )
 	{
 		ERROR = "Ignoring blit with incongruent rects during Picture recording";
 		return;
 	}
+	
+	const UInt16 height = rect_height( srcSize );
+	const UInt16 width  = rect_width ( srcSize );
 	
 	const short rowBytes = rowBytes_from_bitwidth( width );
 	

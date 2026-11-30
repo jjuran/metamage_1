@@ -10,6 +10,9 @@
 #include <Quickdraw.h>
 #endif
 
+// mac-qd-utils
+#include "mac_qd/rect_size.hh"
+
 // quickdraw
 #include "qd/region_iterator.hh"
 
@@ -156,18 +159,15 @@ pascal void StdBits_patch( const BitMap*  srcBits,
                            short          mode,
                            RgnHandle      maskRgn )
 {
-	const int srcWidth  = srcRect->right - srcRect->left;
-	const int srcHeight = srcRect->bottom - srcRect->top;
+	using mac::qd::rect_height;
+	using mac::qd::rect_size;
+	using mac::qd::rect_size_t;
+	using mac::qd::rect_width;
 	
-	const int dstWidth  = dstRect->right - dstRect->left;
-	const int dstHeight = dstRect->bottom - dstRect->top;
+	rect_size_t srcSize = rect_size( srcRect );
+	rect_size_t dstSize = rect_size( dstRect );
 	
-	if ( srcWidth <= 0  ||  srcHeight <= 0 )
-	{
-		return;
-	}
-	
-	if ( dstWidth <= 0  ||  dstHeight <= 0 )
+	if ( srcSize <= 0  ||  dstSize <= 0 )
 	{
 		return;
 	}
@@ -197,7 +197,7 @@ pascal void StdBits_patch( const BitMap*  srcBits,
 		return;
 	}
 	
-	const bool congruent  = dstWidth == srcWidth  &&  dstHeight == srcHeight;
+	const bool congruent  = dstSize == srcSize;
 	const bool stretching = ! congruent;
 	
 	static RgnHandle clipRgn = (scoped_zone(), NewRgn());
@@ -207,6 +207,9 @@ pascal void StdBits_patch( const BitMap*  srcBits,
 	if ( stretching )
 	{
 		static Handle buffer = (scoped_zone(), NewHandle( 0 ));
+		
+		const UInt16 dstWidth  = rect_width ( dstSize );
+		const UInt16 dstHeight = rect_height( dstSize );
 		
 		const short rowBytes = (dstWidth + 15) / 16u * 2;
 		
@@ -253,13 +256,15 @@ pascal void StdBits_patch( const BitMap*  srcBits,
 	
 	const Rect clipRect = clipRgn[0]->rgnBBox;
 	
-	int16_t  n_rows = clipRect.bottom - clipRect.top;
-	uint16_t width  = clipRect.right - clipRect.left;
+	dstSize = rect_size( clipRect );
 	
-	if ( width == 0  ||  n_rows <= 0 )
+	if ( dstSize <= 0 )
 	{
 		return;
 	}
+	
+	UInt16 n_rows = rect_height( dstSize );
+	UInt16 width  = rect_width ( dstSize );
 	
 	const BitMap* const dstBits = &port.portBits;
 	

@@ -13,6 +13,9 @@
 // mac-glue-utils
 #include "mac_glue/Memory.hh"
 
+// mac-qd-utils
+#include "mac_qd/rect_size.hh"
+
 // log-of-war
 #include "logofwar/report.hh"
 #include "logofwar/print.hh"
@@ -587,6 +590,8 @@ pascal void KillPicture_patch( PicHandle picture )
 
 pascal void DrawPicture_patch( PicHandle pic, const Rect* dstRect )
 {
+	using mac::qd::rect_size;
+	
 	GrafPort& port = *get_thePort();
 	
 	CHECK_CUSTOM_GRAFPROC( port, getPicProc );
@@ -625,13 +630,7 @@ pascal void DrawPicture_patch( PicHandle pic, const Rect* dstRect )
 	
 	const Rect& frame = pic[0]->picFrame;
 	
-	const short pic_width  = frame.right - frame.left;
-	const short pic_height = frame.bottom - frame.top;
-	
-	const short dst_width  = dstRect->right - dstRect->left;
-	const short dst_height = dstRect->bottom - dstRect->top;
-	
-	if ( pic_width != dst_width  ||  pic_height != dst_height )
+	if ( rect_size( frame ) != rect_size( dstRect ) )
 	{
 		WARNING = "Drawn picture requires scaling that's unimplemented";
 	}

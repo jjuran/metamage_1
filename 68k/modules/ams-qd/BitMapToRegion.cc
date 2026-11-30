@@ -10,6 +10,9 @@
 #include <Quickdraw.h>
 #endif
 
+// mac-qd-utils
+#include "mac_qd/rect_size.hh"
+
 // quickdraw
 #include "qd/region_scanner.hh"
 
@@ -35,9 +38,16 @@ short* rgn_extent( MacRegion* rgn )
 
 pascal OSErr BitMapToRegion_patch( RgnHandle rgn, const BitMap* bitmap )
 {
+	using mac::qd::rect_height;
+	using mac::qd::rect_size;
+	using mac::qd::rect_size_t;
+	using mac::qd::rect_width;
+	
 	const Rect& bounds = bitmap->bounds;
 	
-	if ( bounds.bottom <= bounds.top  ||  bounds.right <= bounds.left )
+	const rect_size_t size = rect_size( bounds );
+	
+	if ( size <= 0 )
 	{
 		SetEmptyRgn( rgn );
 		
@@ -46,8 +56,8 @@ pascal OSErr BitMapToRegion_patch( RgnHandle rgn, const BitMap* bitmap )
 	
 	const short rowBytes = bitmap->rowBytes;
 	
-	const UInt16 height = bounds.bottom - bounds.top;
-	const UInt16 width  = bounds.right - bounds.left;
+	const UInt16 height = rect_height( size );
+	const UInt16 width  = rect_width ( size );
 	
 	/*
 		width and height are at least 1 and have a theoretical maximum
