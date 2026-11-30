@@ -268,7 +268,8 @@ pascal void StdBits_patch( const BitMap*  srcBits,
 	
 	const BitMap* const dstBits = &port.portBits;
 	
-	redraw_lock lock( *dstBits, *dstRect, *srcBits, *srcRect );
+	redraw_lock dst_lock( *dstBits, *dstRect );
+	redraw_lock src_lock( *srcBits, *srcRect );
 	
 	const uint16_t clippedTop  = clipRect.top  - dstRect->top;
 	const uint16_t clippedLeft = clipRect.left - dstRect->left;
