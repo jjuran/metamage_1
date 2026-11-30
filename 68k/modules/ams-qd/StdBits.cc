@@ -37,7 +37,7 @@ void blit_sector( Ptr    src,
                   short  dst_stride,
                   short  height,
                   short  n_pixels_skipped,
-                  short  n_pixels_drawn,
+                  int    n_pixels_drawn,
                   short  transfer_mode_AND_0x07 )
 {
 	if ( n_pixels_skipped )
