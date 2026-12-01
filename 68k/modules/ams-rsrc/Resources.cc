@@ -38,6 +38,7 @@ enum
 {
 	resPurgeable = 32,
 	resLocked    = 16,
+	resChanged   =  2,
 	
 	resCompressed = 1,  // undocumented
 };
@@ -592,6 +593,8 @@ void DetachResource_handler( Handle resource : __A0 )
 {
 	if ( rsrc_header* rsrc = recover_rsrc_header( resource ) )
 	{
+		rsrc->attrs &= ~resChanged;
+		
 		rsrc->handle = NULL;
 		
 		master_pointer& mp = *(master_pointer*) resource;
