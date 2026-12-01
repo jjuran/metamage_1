@@ -29,6 +29,9 @@ enum
 
 int32_t transcode_8x_1bpp_to_8bpp_callout( v68k::processor_state& s )
 {
+	using transcode::_8x_1bpp_to_8bpp;
+	using transcode::straight_1_to_8;
+	
 	const v68k::function_code_t data_space = s.data_space();
 	
 	uint32_t n_src = s.d(0);
@@ -59,13 +62,12 @@ int32_t transcode_8x_1bpp_to_8bpp_callout( v68k::processor_state& s )
 		goto fail;
 	}
 	
-	uint8_t c0;
-	uint8_t c1;
+	/*
+		Temporarily hard-code the table to the only set
+		of values we're using, so we can change our API.
+	*/
 	
-	c0 = s.d(1);
-	c1 = s.d(2);
-	
-	transcode::_8x_1bpp_to_8bpp( p, q, n_src, c0, c1 );
+	_8x_1bpp_to_8bpp( p, q, n_src, straight_1_to_8 );
 	
 	s.translate( dst, n_dst, data_space, mem_update );
 	
