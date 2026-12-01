@@ -9,6 +9,9 @@
 namespace transcode
 {
 
+const Byte straight_1_to_8[ 2 ] = { 0x00, 0xFF };
+const Byte inverted_1_to_8[ 2 ] = { 0xFF, 0x00 };
+
 static inline
 Byte* _8x_1bpp_to_8bpp( Byte* p, Byte octet, Byte z, Byte o )
 {
