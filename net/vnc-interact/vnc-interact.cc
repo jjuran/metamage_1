@@ -194,6 +194,9 @@ void clear_framebuffer()
 static
 void transcode_framebuffer_8x_1_to_8()
 {
+	using transcode::_8x_1bpp_to_8bpp;
+	using transcode::inverted_1_to_8;
+	
 	using raster::raster_desc;
 	
 	const raster_desc& desc = loaded_raster.meta->desc;
@@ -204,7 +207,7 @@ void transcode_framebuffer_8x_1_to_8()
 	
 	q += desc.frame * image_size;
 	
-	transcode::_8x_1bpp_to_8bpp( q, framebuffer, fb_len / 8u, 0xFF, 0x00 );
+	_8x_1bpp_to_8bpp( q, framebuffer, fb_len / 8u, inverted_1_to_8 );
 }
 
 static
