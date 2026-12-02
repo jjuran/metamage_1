@@ -26,7 +26,7 @@ Byte* _8x_1bpp_to_8bpp( Byte* p, Byte octet, Byte z, Byte o )
 	return p;
 }
 
-void _8x_1bpp_to_8bpp( const Byte* src, Byte* dst, int n, Byte z, Byte o )
+void _8x_1bpp_to_8bpp( const Byte* src, Byte* dst, long n, Byte z, Byte o )
 {
 	while ( n-- > 0 )
 	{
