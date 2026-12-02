@@ -6,7 +6,7 @@
 #include "callout/transcode.hh"
 
 // transcodex
-#include "transcode/8x_1bpp_to_8bpp.hh"
+#include "transcode/1bpp_to_8bpp.hh"
 
 
 #ifdef __MWERKS__

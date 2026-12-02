@@ -1,9 +1,9 @@
 /*
-	transcode/8x_1bpp_to_8bpp.cc
-	----------------------------
+	transcode/1bpp_to_8bpp.cc
+	-------------------------
 */
 
-#include "transcode/8x_1bpp_to_8bpp.hh"
+#include "transcode/1bpp_to_8bpp.hh"
 
 
 namespace transcode

@@ -20,7 +20,7 @@
 #include "more/perror.hh"
 
 // transcodex
-#include "transcode/8x_1bpp_to_8bpp.hh"
+#include "transcode/1bpp_to_8bpp.hh"
 
 // gear
 #include "gear/parse_decimal.hh"

@@ -1,10 +1,10 @@
 /*
-	transcode/8x_1bpp_to_8bpp.hh
-	----------------------------
+	transcode/1bpp_to_8bpp.hh
+	-------------------------
 */
 
-#ifndef TRANSCODE_8X1BPPTO8BPP_HH
-#define TRANSCODE_8X1BPPTO8BPP_HH
+#ifndef TRANSCODE_1BPPTO8BPP_HH
+#define TRANSCODE_1BPPTO8BPP_HH
 
 
 namespace transcode
