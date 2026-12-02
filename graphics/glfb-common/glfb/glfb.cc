@@ -253,13 +253,16 @@ Byte* write_pixel_from_palette( Byte* dst, Byte index )
 static inline
 void transcode_8x_1bpp_to_8bpp( const Byte* src, Byte* dst, int n )
 {
+	using transcode::_8x_1bpp_to_8bpp;
+	using transcode::inverted_1_to_8;
+	
 	/*
 		This is actually inverted:  The 0 and 1 bits code for $FF and $00,
 		for transcoding classic Mac OS (black-on-white) binary image data to
 		conventional white-on-black grayscale as used in OpenGL.
 	*/
 	
-	transcode::_8x_1bpp_to_8bpp( src, dst, n, 0xFF, 0x00 );
+	_8x_1bpp_to_8bpp( src, dst, n, inverted_1_to_8 );
 }
 
 static inline
