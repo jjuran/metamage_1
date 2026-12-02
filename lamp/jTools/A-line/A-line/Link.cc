@@ -42,7 +42,9 @@
 #include "A-line/ProjectCommon.hh"
 
 
-#define STR_LEN( s )  "" s, (sizeof s - 1)
+#define STRLEN( s )  (sizeof "" s - 1)
+
+#define STR_LEN( s )  s, STRLEN( s )
 
 
 namespace tool
@@ -962,7 +964,9 @@ namespace tool
 		
 		if ( toolkit )
 		{
-			const size_t ext_len = strlen( dot_o( preprocessing ) );
+			const char* ext = dot_o( preprocessing );
+			
+			const size_t ext_len = ext ? strlen( ext ) : STRLEN( ".o" );
 			
 			typedef StringVector::const_iterator Iter;
 			
@@ -978,6 +982,16 @@ namespace tool
 				
 				// truncate ".o" or ".cpp.o"
 				linkOutput.resize( linkOutput.size() - ext_len );
+				
+			#ifndef __RELIX__
+				
+				if ( ! ext )
+				{
+					// truncate ".i" or ".ii"
+					linkOutput.resize( linkOutput.find_last_of( "." ) );
+				}
+				
+			#endif
 				
 				// truncate ".c" or ".cc"
 				linkOutput.resize( linkOutput.find_last_of( "." ) );
