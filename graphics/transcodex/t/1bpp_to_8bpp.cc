@@ -67,7 +67,7 @@ void transcode_1bpp_to_8bpp()
 		
 		Byte output[ len_out ];
 		
-		_8x_1bpp_to_8bpp( &test_cases[ i ].input, output, len_in, '_', 'X' );
+		_8x_1bpp_to_8bpp( &test_cases[ i ].input, output, len_in, "_X" );
 		
 		EXPECT_CMP( output, len_out, test_cases[ i ].output, len_out );
 	}
@@ -80,7 +80,7 @@ void transcode_1bpp_to_8bpp()
 	
 	Byte output[ len_out ];
 	
-	_8x_1bpp_to_8bpp( "\x3A\xC5", output, len_in, '_', 'X' );
+	_8x_1bpp_to_8bpp( "\x3A\xC5", output, len_in, "_X" );
 	
 	EXPECT_CMP( output, len_out, "__XX" "X_X_" "XX__" "_X_X", len_out );
 }
