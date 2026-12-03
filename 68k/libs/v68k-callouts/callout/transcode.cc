@@ -75,7 +75,7 @@ int32_t transcode_8x_1bpp_to_8bpp_callout( v68k::processor_state& s )
 	
 fail:
 	
-	s.d(0) = -1;
+	s.d(0) = (uint32_t) -1;
 	
 	return rts;
 }
