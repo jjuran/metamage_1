@@ -22,6 +22,24 @@ const Byte inverted_4_to_8[ 16 ] =
 };
 
 
+#ifdef __MC68K__
+
+static inline
+asm
+Byte* _2x_4bpp_to_8bpp( Byte* p : __A0, Byte px2 : __D0, const Byte* t : __A1 )
+{
+	MOVEQ    #1,D2
+	
+loop:
+	ROL.B    #4,D0
+	MOVEQ    #0xF,D1
+	AND.W    D0,D1
+	MOVE.B   (A1,D1.W),(A0)+
+	DBRA     D2,loop
+}
+
+#else
+
 static inline
 Byte* _2x_4bpp_to_8bpp( Byte* p, Byte octet, const Byte* table )
 {
@@ -30,6 +48,8 @@ Byte* _2x_4bpp_to_8bpp( Byte* p, Byte octet, const Byte* table )
 	
 	return p;
 }
+
+#endif
 
 void _2x_4bpp_to_8bpp( const Byte* src, Byte* dst, long n, const Byte* table )
 {
