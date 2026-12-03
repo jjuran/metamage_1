@@ -19,6 +19,8 @@
 
 // transcodex
 #include "transcode/1bpp_to_8bpp.hh"
+#include "transcode/2bpp_to_8bpp.hh"
+#include "transcode/4bpp_to_8bpp.hh"
 
 
 namespace glfb
@@ -284,19 +286,10 @@ void transcode_1bpp_paletted( const Byte* src, Byte* dst, int n )
 static inline
 void transcode_4x_2bpp_to_8bpp( const Byte* src, Byte* dst, int n )
 {
-	const Byte ramp[] = { 0xFF, 0xAA, 0x55, 0x00 };
+	using transcode::_4x_2bpp_to_8bpp;
+	using transcode::inverted_2_to_8;
 	
-	while ( n-- > 0 )
-	{
-		Byte octet = *src++;
-		
-		for ( int i = 0;  i < 4;  ++i )
-		{
-			octet = octet << 2 | octet >> 6;  // rotate left 2 bits
-			
-			*dst++ = ramp[ octet & 0x3 ];
-		}
-	}
+	_4x_2bpp_to_8bpp( src, dst, n, inverted_2_to_8 );
 }
 
 static inline
@@ -318,19 +311,10 @@ void transcode_2bpp_paletted( const Byte* src, Byte* dst, int n )
 static inline
 void transcode_2x_4bpp_to_8bpp( const Byte* src, Byte* dst, int n )
 {
-	const Byte ramp[] =
-	{
-		0xFF, 0xEE, 0xDD, 0xCC, 0xBB, 0xAA, 0x99, 0x88,
-		0x77, 0x66, 0x55, 0x44, 0x33, 0x22, 0x11, 0x00,
-	};
+	using transcode::_2x_4bpp_to_8bpp;
+	using transcode::inverted_4_to_8;
 	
-	while ( n-- > 0 )
-	{
-		Byte octet = *src++;
-		
-		*dst++ = ramp[ octet >>  4 ];
-		*dst++ = ramp[ octet & 0xF ];
-	}
+	_2x_4bpp_to_8bpp( src, dst, n, inverted_4_to_8 );
 }
 
 static
