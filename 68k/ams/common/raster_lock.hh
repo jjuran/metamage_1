@@ -9,6 +9,12 @@
 // iota
 #include "iota/class.hh"
 
+// ams-common
+#include "cursor_jump.hh"
+#include "screen_lock.hh"
+
+
+void JShieldCursor_CrsrPin();
 
 class raster_lock
 {
@@ -16,9 +22,19 @@ class raster_lock
 	NO_NEW_DELETE
 	
 	public:
-		raster_lock();
+		raster_lock()
+		{
+			lock_screen();
+			
+			JShieldCursor_CrsrPin();
+		}
 		
-		~raster_lock();
+		~raster_lock()
+		{
+			JShowCursor();
+			
+			unlock_screen();
+		}
 };
 
 #endif
