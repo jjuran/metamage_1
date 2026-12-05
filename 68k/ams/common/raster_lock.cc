@@ -12,10 +12,15 @@
 
 Rect CrsrPin : 0x0834;
 
-struct Point
+static inline
+asm
+void JShieldCursor_CrsrPin()
 {
-	short v, h;
-};
+	PEA      CrsrPin
+	CLR.L    -(SP)
+	MOVEA.L  JShieldCursor,A0
+	JSR      (A0)
+}
 
 raster_lock::raster_lock( bool cursor, bool screen )
 :
@@ -29,9 +34,7 @@ raster_lock::raster_lock( bool cursor, bool screen )
 	
 	if ( cursor )
 	{
-		Point no_offset = {};
-		
-		JShieldCursor( &CrsrPin, no_offset );
+		JShieldCursor_CrsrPin();
 	}
 }
 
