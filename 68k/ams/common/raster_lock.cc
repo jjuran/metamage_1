@@ -22,31 +22,16 @@ void JShieldCursor_CrsrPin()
 	JSR      (A0)
 }
 
-raster_lock::raster_lock( bool cursor, bool screen )
-:
-	cursor_locked( cursor ),
-	screen_locked( screen )
+raster_lock::raster_lock()
 {
-	if ( screen )
-	{
-		lock_screen();
-	}
+	lock_screen();
 	
-	if ( cursor )
-	{
-		JShieldCursor_CrsrPin();
-	}
+	JShieldCursor_CrsrPin();
 }
 
 raster_lock::~raster_lock()
 {
-	if ( cursor_locked )
-	{
-		JShowCursor();
-	}
+	JShowCursor();
 	
-	if ( screen_locked )
-	{
-		unlock_screen();
-	}
+	unlock_screen();
 }
