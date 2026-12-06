@@ -220,9 +220,9 @@ short Launch_patch( LaunchParamBlockRec* pb : __A0 )
 	
 	CurPageOption = pb->reserved2;
 	
-	Ptr stack_bottom = CurPageOption < 0 ? ScrnBase - 0x8000
-	                 : CurPageOption > 0 ? ScrnBase - 0x0600
-	                 :                     ScrnBase;
+	Ptr stack_bottom = CurPageOption < 0 ? BufPtr - 0x8000
+	                 : CurPageOption > 0 ? BufPtr - 0x0600
+	                 :                     BufPtr;
 	
 	if ( CurPageOption < 0 )
 	{
