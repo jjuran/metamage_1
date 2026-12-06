@@ -40,13 +40,20 @@ int place_buffers( const processor_state& emu, uint8_t* mem, uint32_t mem_top )
 		DepthLog2 = 0x08AE,
 	};
 	
+	uint32_t main_buffer_addr = main_screen_addr;
+	
 	if ( mem_top )
 	{
 		alt_screen_addr  = mem_top - (0x20000 - 0x12700);
-		main_screen_addr = mem_top - (0x20000 - 0x1A700);
+		main_buffer_addr = mem_top - (0x20000 - 0x1A700);
 		main_sound_addr  = mem_top - (0x20000 - 0x1FD00);
 		
 		emu.put_long( MemTop, mem_top, user_data_space );
+		
+		if ( main_screen_addr < 0x00800000 )
+		{
+			main_screen_addr = main_buffer_addr;
+		}
 	}
 	
 	if ( ! virtual_buffer )
@@ -78,7 +85,7 @@ int place_buffers( const processor_state& emu, uint8_t* mem, uint32_t mem_top )
 	emu.put_word( ScreenRow,   screen_row,       user_data_space );
 	emu.put_long( SoundBase,   main_sound_addr,  user_data_space );
 	emu.put_long( ScrnBase,    main_screen_addr, user_data_space );
-	emu.put_long( BufPtr,      main_screen_addr, user_data_space );
+	emu.put_long( BufPtr,      main_buffer_addr, user_data_space );
 	emu.put_long( CrsrPin + 4, screen_res,       user_data_space );
 	emu.put_word( CrsrRow,     deep_row,         user_data_space );
 	emu.put_word( DepthLog2,   log2_depth,       user_data_space );
