@@ -37,7 +37,7 @@ var hide_startup = false
 var live_modal = false
 
 var xv = null
-var bpp = 1
+var bpp = 0
 var cpu = null
 var mem = null
 var modem = null
@@ -567,6 +567,10 @@ run [ "mkfifo", update ]
 if bpp > 8 then
 {
 	coloring = 2
+}
+else if bpp == 0 then
+{
+	bpp = if coloring then {8} else {1}
 }
 
 let raster_model = ["paint", "palette", "xRGB"][ coloring ]
