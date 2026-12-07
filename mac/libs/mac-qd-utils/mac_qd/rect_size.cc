@@ -26,8 +26,8 @@ rect_size_t rect_size( const Rect& rect )
 		return 0;
 	}
 	
-	return   ((UInt16) r.bottom - r.top) << 16
-	       | ((UInt16) r.right - r.left);
+	return   (UInt16) (r.bottom - r.top) << 16
+	       | (UInt16) (r.right - r.left);
 }
 
 }
