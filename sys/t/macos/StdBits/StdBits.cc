@@ -18,7 +18,7 @@
 #pragma exceptions off
 
 
-static const unsigned n_tests = 4 + 1 + 3;
+static const unsigned n_tests = 7 + 1 + 3;
 
 
 #define EXPECT_BITS( a, b )  EXPECT_CMP( a, bits_bytes, b, bits_bytes )
@@ -159,6 +159,26 @@ static const bits blit_1_0_0_0[] =
 	BIG16( X,X,_,X,_,X,_,X,_,X,_,X,_,X,X,X ),
 };
 
+static const bits blit_8_0_0_0[] =
+{
+	BIG16( X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X ),
+	BIG16( X,_,_,_,_,_,_,_,_,_,_,_,_,_,_,X ),
+	BIG16( X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X ),
+	BIG16( _,X,_,X,_,X,_,X,_,X,_,X,_,X,_,X ),
+	BIG16( X,X,X,X,X,_,X,_,X,_,X,_,X,_,X,_ ),
+	BIG16( _,_,_,_,X,X,_,X,_,X,_,X,_,X,_,X ),
+	BIG16( X,X,X,X,X,X,X,_,X,_,X,_,X,_,X,_ ),
+	BIG16( _,_,_,_,X,X,_,X,_,X,_,X,_,X,_,X ),
+	BIG16( _,_,_,_,X,X,X,_,X,_,X,_,X,_,X,_ ),
+	BIG16( _,_,_,_,X,X,_,X,_,X,_,X,_,X,_,X ),
+	BIG16( _,_,_,_,X,X,X,_,X,_,X,_,X,_,X,_ ),
+	BIG16( _,_,_,_,X,X,_,X,_,X,_,X,_,X,_,X ),
+	BIG16( _,_,_,_,X,X,X,_,X,_,X,_,X,_,X,_ ),
+	BIG16( X,X,X,X,X,X,_,X,_,X,_,X,_,X,_,X ),
+	BIG16( X,X,X,X,X,X,X,_,X,_,X,_,X,_,X,X ),
+	BIG16( X,X,_,X,_,X,_,X,_,X,_,X,_,X,X,X ),
+};
+
 static const bits blit_0_4_0_0[] =
 {
 	BIG16( X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X ),
@@ -176,6 +196,46 @@ static const bits blit_0_4_0_0[] =
 	BIG16( X,_,X,_,X,_,X,_,X,_,X,_,X,_,X,_ ),
 	BIG16( _,X,_,X,_,X,_,X,_,X,_,X,_,X,_,X ),
 	BIG16( X,_,X,_,X,_,X,_,X,_,X,_,X,_,X,X ),
+	BIG16( X,X,_,X,_,X,_,X,_,X,_,X,_,X,X,X ),
+};
+
+static const bits blit_0_0_1_0[] =
+{
+	BIG16( X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X ),
+	BIG16( X,_,_,_,_,_,_,_,_,_,_,_,_,_,_,X ),
+	BIG16( X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X ),
+	BIG16( _,X,_,X,_,X,_,X,_,X,_,X,_,X,_,X ),
+	BIG16( X,_,X,_,X,X,X,X,X,X,X,X,X,X,X,_ ),
+	BIG16( _,X,_,X,X,_,_,_,_,_,_,_,_,X,X,X ),
+	BIG16( X,_,X,_,X,X,X,X,X,X,X,X,X,X,X,_ ),
+	BIG16( _,X,_,X,X,_,_,_,_,_,_,_,_,X,X,X ),
+	BIG16( X,_,X,_,X,_,_,_,_,_,_,_,_,X,X,_ ),
+	BIG16( _,X,_,X,X,_,_,_,_,_,_,_,_,X,X,X ),
+	BIG16( X,_,X,_,X,_,_,_,_,_,_,_,_,X,X,_ ),
+	BIG16( _,X,_,X,X,_,_,_,_,_,_,_,_,X,X,X ),
+	BIG16( X,_,X,_,X,_,_,_,_,_,_,_,_,X,X,_ ),
+	BIG16( _,X,_,X,X,X,X,X,X,X,X,X,X,X,X,X ),
+	BIG16( X,_,X,_,X,X,X,X,X,X,X,X,X,X,X,X ),
+	BIG16( X,X,_,X,_,X,_,X,_,X,_,X,_,X,X,X ),
+};
+
+static const bits blit_0_0_8_0[] =
+{
+	BIG16( X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X ),
+	BIG16( X,_,_,_,_,_,_,_,_,_,_,_,_,_,_,X ),
+	BIG16( X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X ),
+	BIG16( _,X,_,X,_,X,_,X,_,X,_,X,_,X,_,X ),
+	BIG16( X,_,X,_,X,_,X,_,X,_,X,X,X,X,X,X ),
+	BIG16( _,X,_,X,_,X,_,X,_,X,_,X,_,_,_,_ ),
+	BIG16( X,_,X,_,X,_,X,_,X,_,X,X,X,X,X,X ),
+	BIG16( _,X,_,X,_,X,_,X,_,X,_,X,_,_,_,_ ),
+	BIG16( X,_,X,_,X,_,X,_,X,_,X,X,_,_,_,_ ),
+	BIG16( _,X,_,X,_,X,_,X,_,X,_,X,_,_,_,_ ),
+	BIG16( X,_,X,_,X,_,X,_,X,_,X,X,_,_,_,_ ),
+	BIG16( _,X,_,X,_,X,_,X,_,X,_,X,_,_,_,_ ),
+	BIG16( X,_,X,_,X,_,X,_,X,_,X,X,_,_,_,_ ),
+	BIG16( _,X,_,X,_,X,_,X,_,X,_,X,X,X,X,X ),
+	BIG16( X,_,X,_,X,_,X,_,X,_,X,_,X,X,X,X ),
 	BIG16( X,X,_,X,_,X,_,X,_,X,_,X,_,X,X,X ),
 };
 
@@ -377,7 +437,10 @@ int main( int argc, char** argv )
 	stdbits( blit );
 	
 	stdbits_subrect( 1, 0, 0, 0, blit_1_0_0_0 );
+	stdbits_subrect( 8, 0, 0, 0, blit_8_0_0_0 );
 	stdbits_subrect( 0, 4, 0, 0, blit_0_4_0_0 );
+	stdbits_subrect( 0, 0, 1, 0, blit_0_0_1_0 );
+	stdbits_subrect( 0, 0, 8, 0, blit_0_0_8_0 );
 	stdbits_subrect( 0, 0, 0, 4, blit_0_0_0_4 );
 	
 	ultrawide();
