@@ -53,9 +53,9 @@ enum
 	itemCount = 4
 };
 
-ServicesMenuItem gServicesMenuItems[ itemCount ];
+static ServicesMenuItem gServicesMenuItems[ itemCount ];
 
-TEHandle gTE;
+static TEHandle gTE;
 
 
 static ServicesMenuItem* FindServicesMenuItem( long key )
@@ -273,11 +273,6 @@ static OSErr Installer()
 	{
 		return 0x00ff;
 	}
-	
-	gServicesMenuItems[0].key = 0;
-	gServicesMenuItems[1].key = 0;
-	
-	gTE = NULL;
 	
 	Ag::TrapPatch< _AppendResMenu, PatchedAppendResMenu >::Install();
 	Ag::TrapPatch< _MenuSelect,    PatchedMenuSelect    >::Install();
