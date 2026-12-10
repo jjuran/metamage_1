@@ -41,9 +41,9 @@
 // mac-config
 #include "mac_config/upp-macros.hh"
 
-// mac-sys-utils
-#include "mac_sys/delay.hh"
-#include "mac_sys/gestalt.hh"
+// mac-glue-utils
+#include "mac_glue/Gestalt.hh"
+#include "mac_glue/OSUtils.hh"
 
 // legacynth-common
 #include "legacynth/common.hh"
@@ -413,7 +413,7 @@ OSErr Sound_Write( IOParam* pb )
 	{
 		while ( pb->ioResult > 0 )
 		{
-			mac::sys::delay( 1 );
+			mac::glue::delay( 1 );
 		}
 	}
 	
@@ -482,14 +482,18 @@ static CntrlParam Control_pb;
 static
 OSErr check_installability()
 {
-	using mac::sys::gestalt;
+	using mac::glue::gestalt_bit_set;
 	
 	if ( has_Sound_Driver() )
 	{
 		return dupFNErr;  // we don't replace a working .Sound driver
 	}
 	
-	UInt32 has_16bit = gestalt( 'snd ' ) & (1 << gestalt16BitAudioSupport);
+	/*
+		System 7+ is required to get here, so we have the Gestalt Manager.
+	*/
+	
+	UInt32 has_16bit = gestalt_bit_set( 'snd ', gestalt16BitAudioSupport );
 	
 	if ( ! has_16bit )
 	{
