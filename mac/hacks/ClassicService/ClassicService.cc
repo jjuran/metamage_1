@@ -36,9 +36,6 @@
 #pragma exceptions off
 
 
-namespace ClassicService
-{
-
 namespace Ag = Silver;
 
 using namespace Ag::Trap_ProcPtrs;
@@ -298,9 +295,7 @@ static OSErr Installer()
 	return noErr;
 }
 
-}
-
 int main()
 {
-	return Silver::Install( ClassicService::Installer );
+	return Silver::Install( Installer );
 }
