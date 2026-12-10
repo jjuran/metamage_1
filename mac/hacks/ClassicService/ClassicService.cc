@@ -249,8 +249,6 @@ long PatchedMenuSelect( Point startPt, MenuSelectProcPtr nextHandler )
 	}
 	
 	return result;
-	
-	return result;
 }
 
 void PatchedTEActivate( TEHandle hTE, TEActivateProcPtr nextHandler )
@@ -258,11 +256,6 @@ void PatchedTEActivate( TEHandle hTE, TEActivateProcPtr nextHandler )
 	gTE = hTE;
 	
 	nextHandler( hTE );
-}
-
-long PatchedMenuKey( short c, MenuKeyProcPtr nextHandler )
-{
-	return nextHandler( c );
 }
 
 }
@@ -288,7 +281,6 @@ static OSErr Installer()
 	
 	Ag::TrapPatch< _AppendResMenu, PatchedAppendResMenu >::Install();
 	Ag::TrapPatch< _MenuSelect,    PatchedMenuSelect    >::Install();
-	//Ag::TrapPatch< _MenuKey,       PatchedMenuKey       >::Install();
 	Ag::TrapPatch< _TEActivate,    PatchedTEActivate    >::Install();
 	Ag::TrapPatch< _ExitToShell,   PatchedExitToShell   >::Install();
 	
