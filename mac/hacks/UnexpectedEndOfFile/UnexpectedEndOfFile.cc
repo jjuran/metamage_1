@@ -47,7 +47,7 @@ enum
 
 
 typedef pascal void    (*InsertMenu_ProcPtr)( MenuHandle, short );
-typedef pascal long    (*MenuKey_ProcPtr   )( short );
+typedef pascal long    (*MenuKey_ProcPtr   )( CharParameter );
 typedef pascal long    (*MenuSelect_ProcPtr)( Point );
 typedef pascal Boolean (*StillDown_ProcPtr )();
 
@@ -159,11 +159,11 @@ Boolean StillDown_patch()
 
 static
 pascal
-long MenuKey_patch( short c )
+long MenuKey_patch( CharParameter c )
 {
 	MenuKey_ProcPtr nextHandler = (MenuKey_ProcPtr) old_MenuKey;
 	
-	if ( (c | ' ') == 'q' )
+	if ( ((Byte) c | ' ') == 'q' )
 	{
 		return GetQuitInfo();
 	}
