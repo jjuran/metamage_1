@@ -26,20 +26,34 @@
 #include <ToolUtils.h>
 #endif
 
-// Silver
-#include "Silver/Install.hh"
-#include "Silver/Patch.hh"
-#include "Silver/Procs.hh"
-#include "Silver/Traps.hh"
+// mac-env-utils
+#include "mac_env/trap_address.hh"
 
 
 #pragma exceptions off
 
 
-namespace Ag = Silver;
+using mac::env::get_trap_address;
+using mac::env::set_trap_address;
 
-using namespace Ag::Trap_ProcPtrs;
 
+enum
+{
+	_AppendResMenu = 0xA94D,
+	_ExitToShell   = 0xA9F4,
+	_MenuSelect    = 0xA93D,
+	_TEActivate    = 0xA9D8,
+};
+
+typedef pascal void (*AppendResMenu_ProcPtr)( MenuRef, ResType );
+typedef pascal void (*ExitToShell_ProcPtr  )();
+typedef pascal long (*MenuSelect_ProcPtr   )( Point );
+typedef pascal void (*TEActivate_ProcPtr   )( TEHandle );
+
+static UniversalProcPtr old_AppendResMenu;
+static UniversalProcPtr old_ExitToShell;
+static UniversalProcPtr old_MenuSelect;
+static UniversalProcPtr old_TEActivate;
 
 struct ServicesMenuItem
 {
@@ -56,7 +70,6 @@ enum
 static ServicesMenuItem gServicesMenuItems[ itemCount ];
 
 static TEHandle gTE;
-
 
 static ServicesMenuItem* FindServicesMenuItem( long key )
 {
@@ -211,30 +224,38 @@ static void RemoveServicesMenu( MenuRef servicesMenu )
 	::DisposeMenu( servicesMenu            );
 }
 
-namespace
-{
-
-void PatchedAppendResMenu( MenuRef menu, ResType type, AppendResMenuProcPtr nextHandler )
+static
+pascal
+void AppendResMenu_patch( MenuRef menu, ResType type )
 {
 	if ( type == 'DRVR' )
 	{
 		InstallServicesMenuItem( GetUniqueKeyForApp(), menu );
 	}
 	
+	AppendResMenu_ProcPtr nextHandler = (AppendResMenu_ProcPtr) old_AppendResMenu;
+	
 	nextHandler( menu, type );
 }
 
-void PatchedExitToShell( ExitToShellProcPtr nextHandler )
+static
+pascal
+void ExitToShell_patch()
 {
 	RemoveServicesMenuItem( GetUniqueKeyForApp() );
+	
+	ExitToShell_ProcPtr nextHandler = (ExitToShell_ProcPtr) old_ExitToShell;
 	
 	nextHandler();
 }
 
-
-long PatchedMenuSelect( Point startPt, MenuSelectProcPtr nextHandler )
+static
+pascal
+long MenuSelect_patch( Point startPt )
 {
 	MenuRef servicesMenu = InstallServicesMenu();
+	
+	MenuSelect_ProcPtr nextHandler = (MenuSelect_ProcPtr) old_MenuSelect;
 	
 	long result = nextHandler( startPt );
 	
@@ -251,13 +272,15 @@ long PatchedMenuSelect( Point startPt, MenuSelectProcPtr nextHandler )
 	return result;
 }
 
-void PatchedTEActivate( TEHandle hTE, TEActivateProcPtr nextHandler )
+static
+pascal
+void TEActivate_patch( TEHandle hTE )
 {
 	gTE = hTE;
 	
+	TEActivate_ProcPtr nextHandler = (TEActivate_ProcPtr) old_TEActivate;
+	
 	nextHandler( hTE );
-}
-
 }
 
 static inline bool WindowManagerInitialized()
@@ -267,22 +290,26 @@ static inline bool WindowManagerInitialized()
 	return WWExist == 0;
 }
 
-static OSErr Installer()
+int main()
 {
 	if ( WindowManagerInitialized() )
 	{
 		return 0x00ff;
 	}
 	
-	Ag::TrapPatch< _AppendResMenu, PatchedAppendResMenu >::Install();
-	Ag::TrapPatch< _MenuSelect,    PatchedMenuSelect    >::Install();
-	Ag::TrapPatch< _TEActivate,    PatchedTEActivate    >::Install();
-	Ag::TrapPatch< _ExitToShell,   PatchedExitToShell   >::Install();
+	Handle self = Get1Resource( 'INIT', 0 );
 	
-	return noErr;
-}
-
-int main()
-{
-	return Silver::Install( Installer );
+	DetachResource( self );
+	
+	old_AppendResMenu = get_trap_address( _AppendResMenu );
+	old_ExitToShell   = get_trap_address( _ExitToShell   );
+	old_MenuSelect    = get_trap_address( _MenuSelect    );
+	old_TEActivate    = get_trap_address( _TEActivate    );
+	
+	set_trap_address( (ProcPtr) AppendResMenu_patch, _AppendResMenu );
+	set_trap_address( (ProcPtr) ExitToShell_patch,   _ExitToShell   );
+	set_trap_address( (ProcPtr) MenuSelect_patch,    _MenuSelect    );
+	set_trap_address( (ProcPtr) TEActivate_patch,    _TEActivate    );
+	
+	return 0;
 }
