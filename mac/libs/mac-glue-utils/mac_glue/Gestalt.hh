@@ -98,6 +98,12 @@ namespace glue {
 	non_negative:
 	}
 	
+	inline
+	SInt32 gestalt( OSType selector )
+	{
+		return (SInt32) gestalt_or_null( selector );
+	}
+	
 #else  // #ifdef __MC68K__
 	
 	inline
@@ -139,10 +145,16 @@ namespace glue {
 	
 #endif
 	
+	inline
+	SInt32 gestalt( OSType selector )
+	{
+		return gestalt_or( selector, 0 );
+	}
+	
 #endif  // #else  // #ifdef __MC68K__
 	
 	inline
-	SInt32 gestalt( OSType selector, SInt32 alternative = 0 )
+	SInt32 gestalt( OSType selector, SInt32 alternative )
 	{
 		return gestalt_or( selector, alternative );
 	}
