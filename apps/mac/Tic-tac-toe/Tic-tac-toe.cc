@@ -27,6 +27,9 @@
 // mac-glue-utils
 #include "mac_glue/MacWindows.hh"
 
+// mac-env-utils
+#include "mac_env/has/v68k.hh"
+
 // mac-sys-utils
 #include "mac_sys/gestalt.hh"
 #include "mac_sys/trap_available.hh"
@@ -73,10 +76,8 @@
 #define SystemTask()  /**/
 #endif
 
-#define LOWMEM( addr, type )  (*(type*) (addr))
 
-#define SonyVars  LOWMEM( 0x0134, UInt32 )
-
+using mac::env::has_v68k;
 
 using mac::qd::get_portRect;
 using mac::qd::main_display_bounds;
@@ -306,7 +307,7 @@ void leave_fullscreen()
 static
 void cleanup_fullscreen()
 {
-	if ( TARGET_CPU_68K  &&  SonyVars == 'v68k' )
+	if ( has_v68k() )
 	{
 		return;
 	}
