@@ -26,6 +26,9 @@
 // mac-glue-utils
 #include "mac_glue/Gestalt.hh"
 
+// mac-env-utils
+#include "mac_env/has/v68k.hh"
+
 // mac-qd-utils
 #include "mac_qd/get_portRect.hh"
 #include "mac_qd/main_display_bounds.hh"
@@ -43,20 +46,16 @@
 #define MBarHeight  LOWMEM( 0x0BAA, SInt16 )  // only used in v68k for AMS
 
 
+using mac::env::has_v68k;
+
 using mac::qd::get_portRect;
 using mac::qd::main_display_bounds;
 
 
 static inline
-bool in_v68k()
-{
-	return TARGET_CPU_68K  &&  SonyVars == 'v68k';
-}
-
-static inline
 bool has_Gestalt()
 {
-	return ! TARGET_CPU_68K  ||  in_v68k()  ||  SysVersion >= 0x0604;
+	return ! TARGET_CPU_68K  ||  has_v68k()  ||  SysVersion >= 0x0604;
 }
 
 static inline
@@ -120,7 +119,7 @@ int main()
 	
 #if ! TARGET_API_MAC_CARBON
 	
-	if ( TARGET_CPU_68K  &&  in_v68k() )
+	if ( has_v68k() )
 	{
 		MBarHeight = 0;
 	}
@@ -133,7 +132,7 @@ int main()
 	
 	InitCursor();
 	
-	if ( TARGET_CPU_68K  &&  in_v68k() )
+	if ( has_v68k() )
 	{
 		HideCursor();
 	}
