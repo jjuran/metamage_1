@@ -29,10 +29,10 @@
 
 // mac-env-utils
 #include "mac_env/has/v68k.hh"
+#include "mac_env/trap_available.hh"
 
 // mac-sys-utils
 #include "mac_sys/gestalt.hh"
-#include "mac_sys/trap_available.hh"
 
 // mac-qd-utils
 #include "mac_qd/get_portRect.hh"
@@ -526,7 +526,7 @@ bool has_WaitNextEvent()
 {
 	enum { _WaitNextEvent = 0xA860 };
 	
-	return ! TARGET_CPU_68K  ||  mac::sys::trap_available( _WaitNextEvent );
+	return ! TARGET_CPU_68K  ||  mac::env::trap_available( _WaitNextEvent );
 }
 
 static inline
