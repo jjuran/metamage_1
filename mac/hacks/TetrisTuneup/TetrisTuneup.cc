@@ -118,12 +118,12 @@ static UniversalProcPtr old_TEInit;
 		D4:  Unused.
 		D5:  Inner loop counter over six channels.
 		D6:  The composited sum/average of input samples.
-		D7:  Outer loop counter over 185 sample pairs.
+		D7:  Middle loop counter over 62 or 61 sample pairs per pass.
 		
 		A0:  Input iterator; points to the next instrument sample.
 		A1:  Output iterator; points to the next buffer sample to fill.
-		A2:  Unused.
-		A3:  Unused.
+		A2:  Points to a sample count for the next pass.
+		A3:  Points to the refill routine.
 		A4:  Points to the current channel's instrument waveform.
 		A5:  Points to the current channel's current sample index.
 		A6:  Points to the current channel's playback rate.
@@ -133,7 +133,11 @@ static
 asm
 void VBLTaskProc_patch_payload()
 {
-	MOVE.W    #184,D7                   // 185 sample pairs (predecremented)
+	CLR.W     -(SP)                     //             0   (sentinel)
+	PEA       0x003D003C                //     62, 61      (predecremented)
+	MOVEQ     #61,D7                    // 62 sample pairs (predecremented)
+	
+	MOVEA.L   SP,A2                     // sample counter array
 	
 	MOVEA.L   0x0266,A1                 // SoundBase
 //	MOVEA.L   0x0262,A6                 // SoundPtr (already set by caller)
@@ -162,6 +166,8 @@ void VBLTaskProc_patch_payload()
 	
 	MOVEM.L   D0-D1/A4-A6,-(SP)
 	
+	next_pass:
+		
 		next_sample:
 			
 			MOVEM.L   (SP),D5-D6/A4-A6  // restore per-sample initial values
@@ -187,8 +193,28 @@ void VBLTaskProc_patch_payload()
 			ADDQ.L    #4,A1
 			
 			DBRA      D7,next_sample
+		
+		/*
+			D0:     scratch reg, used only locally
+			D2-D4:  unused
+			D5-D7:  initialized per-sample or per-pass
+			A0:     scratch reg, used only locally
+			A4-A6:  initialized per-sample
+			
+			D1:     low byte set per channel, but others must remain zero
+			A1:     sound buffer iterator
+			A2:     sample count array iterator
+			A3:     refill routine address
+		*/
+		
+		MOVEM.L   D1/A1-A3,-(SP)
+		JSR       (A3)
+		MOVEM.L   (SP)+,D1/A1-A3
+		
+		MOVE.W    (A2)+,D7              // next sample counter (predecremented)
+		BNE.S     next_pass
 	
-	LEA       20(SP),SP
+	LEA       26(SP),SP
 	
 	RTS
 }
@@ -198,7 +224,7 @@ void VBLTaskProc_patch_payload()
 	
 	LEA       *+86,A3
 	JSR       VBLTaskProc_patch_payload
-	BRA.S     *+62
+	BRA.S     *+46
 	
 	The original VBLTaskProc calls the mixer function
 	three times.  Each call of the mixer ends with a
@@ -208,11 +234,6 @@ void VBLTaskProc_patch_payload()
 	
 	Load the refill routine's address into A3, so it's
 	available for use by our mixer payload.
-	(Calling it from our mixer is not yet implemented.)
-	
-	The "rejoin" block calls the refill routine three
-	times before branching to "resume", so we branch
-	to "rejoin" after calling our own mixer payload.
 	
 	The "resume" block starts where the patched-over
 	code would have ended.  It sets vblCount back to
@@ -228,14 +249,13 @@ void install_VBLTaskProc_patch( Handle h )
 		
 		offset_to_patch  = 0x16a6,
 		offset_to_resume = 0x16de,
-		offset_to_rejoin = 0x16ee,
 		offset_to_refill = 0x16fc,
 		
 		offset_to_LEA = offset_to_patch,
 		offset_to_BRA = offset_to_patch + LEA_abs_W_size + JSR_abs_L_size,
 		
 		LEA_offset = offset_to_refill - (offset_to_LEA + 2),
-		BRA_offset = offset_to_rejoin - (offset_to_BRA + 2),
+		BRA_offset = offset_to_resume - (offset_to_BRA + 2),
 	};
 	
 	UInt16* p = (UInt16*) (*h + offset_to_patch);
