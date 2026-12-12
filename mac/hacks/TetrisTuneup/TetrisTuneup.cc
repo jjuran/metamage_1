@@ -49,9 +49,12 @@ enum
 {
 	MOVE_L_0x0266_D7 = 0x2E380266,
 	
+	LEA_PCrel_A3 = 0x47FA,
+	
 	JSR_abs_L = 0x4EB9,
 	BRA_S     = 0x6000,
 	
+	LEA_abs_W_size = 4,
 	JSR_abs_L_size = 6,
 };
 
@@ -104,6 +107,7 @@ static UniversalProcPtr old_TEInit;
 		duplicating each to get 370 output samples.
 	
 	Parameters:
+		A3:  The address of the refill routine we have to call.
 		A6:  The address of the music information block.
 	
 	Variables:
@@ -192,14 +196,19 @@ void VBLTaskProc_patch_payload()
 /*
 	VBLTaskProc patch:
 	
+	LEA       *+86,A3
 	JSR       VBLTaskProc_patch_payload
-	BRA.S     *+66
+	BRA.S     *+62
 	
 	The original VBLTaskProc calls the mixer function
 	three times.  Each call of the mixer ends with a
 	call to a function that generates more music to
 	play (the "refill" routine).  Though we're doing
 	our own mixing, we still need to request refills.
+	
+	Load the refill routine's address into A3, so it's
+	available for use by our mixer payload.
+	(Calling it from our mixer is not yet implemented.)
 	
 	The "rejoin" block calls the refill routine three
 	times before branching to "resume", so we branch
@@ -220,9 +229,12 @@ void install_VBLTaskProc_patch( Handle h )
 		offset_to_patch  = 0x16a6,
 		offset_to_resume = 0x16de,
 		offset_to_rejoin = 0x16ee,
+		offset_to_refill = 0x16fc,
 		
-		offset_to_BRA = offset_to_patch + JSR_abs_L_size,
+		offset_to_LEA = offset_to_patch,
+		offset_to_BRA = offset_to_patch + LEA_abs_W_size + JSR_abs_L_size,
 		
+		LEA_offset = offset_to_refill - (offset_to_LEA + 2),
 		BRA_offset = offset_to_rejoin - (offset_to_BRA + 2),
 	};
 	
@@ -231,6 +243,7 @@ void install_VBLTaskProc_patch( Handle h )
 	
 	if ( *q == MOVE_L_0x0266_D7 )
 	{
+		*q++ = LEA_PCrel_A3 << 16 | LEA_offset;    p = (UInt16*) q;
 		*p++ = JSR_abs_L;                          q = (UInt32*) p;
 		*q++ = (long) &VBLTaskProc_patch_payload;  p = (UInt16*) q;
 		*p   = BRA_S | BRA_offset;
