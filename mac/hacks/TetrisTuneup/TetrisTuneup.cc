@@ -162,31 +162,31 @@ void VBLTaskProc_patch_payload()
 	
 	MOVEM.L   D0-D1/A4-A6,-(SP)
 	
-	next_sample:
-		
-		MOVEM.L   (SP),D5-D6/A4-A6      // restore per-sample initial values
-		
-		next_channel:
+		next_sample:
 			
-			MOVE.L    (A6)+,D0          // rate = *playback_rates++
-			ADD.L     D0,(A5)           // *sample_indices += rate
+			MOVEM.L   (SP),D5-D6/A4-A6  // restore per-sample initial values
 			
-			MOVEA.L   (A4)+,A0          // wave_iter  = *waveform_addrs++
-			ADDA.W    (A5)+,A0          // wave_iter += *sample_indices++ >> 16
-			ADDQ.L    #2,A5
+			next_channel:
+				
+				MOVE.L    (A6)+,D0      // rate = *playback_rates++
+				ADD.L     D0,(A5)       // *sample_indices += rate
+				
+				MOVEA.L   (A4)+,A0      // wave_iter  = *waveform_addrs++
+				ADDA.W    (A5)+,A0      // wave_iter += *sample_indices++ >> 16
+				ADDQ.L    #2,A5
+				
+				MOVE.B    (A0)+,D1      // wave_sample = *wave_iter
+				ADD.L     D1,D6         // composite_total += wave_sample
+				
+				DBRA      D5,next_channel
 			
-			MOVE.B    (A0)+,D1          // wave_sample = *wave_iter
-			ADD.L     D1,D6             // composite_total += wave_sample
+			DIVU.W    #6,D6             // mixed_sample = composite_total / 6
 			
-			DBRA      D5,next_channel
-		
-		DIVU.W    #6,D6                 // mixed_sample = composite_total / 6
-		
-		MOVE.B    D6,(A1)
-		MOVE.B    D6,2(A1)              // output the sample twice
-		ADDQ.L    #4,A1
-		
-		DBRA      D7,next_sample
+			MOVE.B    D6,(A1)
+			MOVE.B    D6,2(A1)          // output the sample twice
+			ADDQ.L    #4,A1
+			
+			DBRA      D7,next_sample
 	
 	LEA       20(SP),SP
 	
