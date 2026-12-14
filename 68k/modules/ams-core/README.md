@@ -61,14 +61,14 @@ Patch Manager
 Operating System Utilities
 --------------------------
 
-  * _Enqueue. _Dequeue
+  * _Enqueue, _Dequeue
   * _Microseconds
   * _Delay is integrated with the event reactor for efficient sleep
   * _CmpString, _RelString, _UprString (TODO: implement MARKS bit)
   * _ReadDateTime (just returns Time)
   * _Date2Secs, _Secs2Date
   * _SysBeep shim writes $07 to the console (patched by ams-io)
-  * _SysEnvirons hard-coded for Mac Plus
+  * _SysEnvirons (uses Gestalt() to get information)
 
 System Error Manager
 --------------------
@@ -86,4 +86,5 @@ Parameter RAM
 -------------
 
   * _ReadXPRam shim unconditionally zeroes the caller's buffer
+    * reads machine location at PRAM offset $E4
   * _InitUtil and _WriteParam are no-ops
