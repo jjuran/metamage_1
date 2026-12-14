@@ -35,7 +35,6 @@ Geometry
   * reduction of more abstract shapes to regions
     * ovals (i.e. ellipses)
       * circles (pixel perfect)
-        * TODO: memoize some circular regions? (WIP)
       * non-circular ovals (approximate)
       * TODO: natively accelerate?
     * round rects (circular corners perfect, otherwise approximate)
@@ -59,8 +58,7 @@ Blitting
     * buffers as needed for operations to/from the same bitmap
     * stretching
   * _ScrollRect
-  * _CopyMask (currently calls BitMapToRegion() and CopyBits()
-    * this is slow and contrary to Inside Mac (TODO: refactor)
+  * _CopyMask
 
 Font Manager
 ------------
