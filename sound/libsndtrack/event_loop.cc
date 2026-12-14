@@ -115,15 +115,18 @@ void read_and_enqueue( int fd, const command_header& header, rt_queue& queue )
 {
 	const uint32_t length = header.length;
 	
+	const short mode = header.opcode;
+	
+	size_t size_increase = 0;
+	
 	const unsigned node_size = sizeof (sound_node)
 	                         - sizeof (sound_buffer)
 	                         + sizeof header.opcode
-	                         + length;
+	                         + length
+	                         + size_increase;
 	
 	if ( sound_node* node = (sound_node*) queue_alloc_node( node_size ) )
 	{
-		const short mode = header.opcode;
-		
 		short* addr = &node->sound.mode;
 		
 		*addr++ = mode;
