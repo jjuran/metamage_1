@@ -84,6 +84,57 @@ void check_squarewave( uint32_t length, SWSynthRec& rec )
 }
 
 static
+void convert_freeform( const command_header& header, sound_buffer& sound )
+{
+	ff_buffer& ff = sound.free_form;
+	f2_buffer& f2 = sound.free_16bs;
+	
+	int size = header.length - sizeof ff.count;
+	
+	uint8_t* p = ff.waveBytes;
+	int16_t* q = f2.waveWords;
+	
+	if ( sound.mode == ffMode )
+	{
+		/*
+			We're transcoding this:
+			
+				8a 9b 7c 8d
+			
+			to this:
+			
+				0a00  1b00  fc00  0d00
+			
+			Because p and q point into the same buffer, writing
+			the first 16-bit sample clobbers the second 8-bit
+			sample (as well as the first one, which we've seen
+			already).  Work backwards so this isn't a problem.
+		*/
+		
+		p += size;
+		q += size;
+		
+		while ( size-- > 0 )
+		{
+			*--q = (*--p ^ 0x80) << 8;
+		}
+		
+		f2.mode = ffMode_16b_samples;
+	}
+	else if ( iota::is_little_endian() )
+	{
+		size /= 2;  // convert byte count to sample count
+		
+		while ( size-- > 0 )
+		{
+			*q = iota::u16_from_big( *q );
+			
+			++q;
+		}
+	}
+}
+
+static
 ssize_t read_header( int fd, command_header& header )
 {
 	ssize_t n_read = read_all( fd, &header, sizeof header );
@@ -115,15 +166,28 @@ void read_and_enqueue( int fd, const command_header& header, rt_queue& queue )
 {
 	const uint32_t length = header.length;
 	
+	const short mode = header.opcode;
+	
+	size_t size_increase = 0;
+	
+	if ( mode == ffMode )
+	{
+		/*
+			Double the payload size to accommodate
+			conversion of 8-bit samples to 16-bit.
+		*/
+		
+		size_increase = length - sizeof (Fixed);
+	}
+	
 	const unsigned node_size = sizeof (sound_node)
 	                         - sizeof (sound_buffer)
 	                         + sizeof header.opcode
-	                         + length;
+	                         + length
+	                         + size_increase;
 	
 	if ( sound_node* node = (sound_node*) queue_alloc_node( node_size ) )
 	{
-		const short mode = header.opcode;
-		
 		short* addr = &node->sound.mode;
 		
 		*addr++ = mode;
@@ -149,6 +213,7 @@ void read_and_enqueue( int fd, const command_header& header, rt_queue& queue )
 				break;
 			
 			case ffMode:
+			case ffMode_16b_samples:
 				if ( length < sizeof (Fixed) )
 				{
 					take_exception( opcode_length_underrun );
@@ -156,12 +221,19 @@ void read_and_enqueue( int fd, const command_header& header, rt_queue& queue )
 				
 				node->size = length - sizeof (Fixed);
 				
+				if ( mode != ffMode )
+				{
+					node->size /= 2;  // convert byte count to sample count
+				}
+				
 				if ( node->size == 0 )
 				{
 					take_exception( sound_empty );
 				}
 				
 				endianize( node->sound.free_form );
+				
+				convert_freeform( header, node->sound );
 				break;
 			
 			case ftMode_flat_buffer:

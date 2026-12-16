@@ -8,8 +8,8 @@
 // Standard C
 #include <stdint.h>
 
-// SoundDriver
-#include "SoundDriver/SoundDriver.h"
+// sndpipe-api
+#include "sndpipe/sndpipe.hh"
 
 // libsndtrack
 #include "output.hh"
@@ -17,7 +17,7 @@
 
 static uint32_t elapsed_samples;
 
-short ff_synth( sample_buffer& output, int size, ff_buffer& rec, bool reset )
+short ff_synth( sample_buffer& output, int size, f2_buffer& rec, bool reset )
 {
 	if ( reset )
 	{
@@ -38,7 +38,7 @@ short ff_synth( sample_buffer& output, int size, ff_buffer& rec, bool reset )
 	
 	do
 	{
-		*p++ = (rec.waveBytes[ wave_index ] ^ 0x80) << 8;
+		*p++ = rec.waveWords[ wave_index ];
 		
 		++elapsed_samples;
 		--samples_remaining;
