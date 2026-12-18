@@ -7,7 +7,9 @@ CFBundleDocumentTypes:
 		LSItemContentTypes:
 		[
 			"com.metamage.bits"
+			"com.metamage.rle1"
 			"dyn.ah62d4rv4ge80e4pysq"
+			"dyn.ah62d4rv4ge81e5dfge"
 		]
 	]
 ]

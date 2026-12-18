@@ -12,6 +12,10 @@
 // bits
 #include "bits/bits.hh"
 
+// rle1
+#include "rle1/bytes.hh"
+#include "rle1/rle1.hh"
+
 // mac-cg-utils
 #include "mac_cg/images.hh"
 
@@ -45,6 +49,7 @@ CGImageRef CreateImageFromPath( const char* path )
 		if ( n == size )
 		{
 			const bits::header& bits = *(const bits::header*) buffer;
+			const rle1::header& rle1 = *(const rle1::header*) buffer;
 			
 			if ( valid( bits, size ) )
 			{
@@ -55,6 +60,35 @@ CGImageRef CreateImageFromPath( const char* path )
 				char* p = (char*) buffer + sizeof (bits::header);
 				
 				image = create_gray_paint_image( width, height, 1, stride, p );
+			}
+			else if ( uint16_t rowpix = valid_rowpix( rle1, size ) )
+			{
+				using rle1::byte_t;
+				using rle1::codon_t;
+				using rle1::decompress_bytes;
+				using rle1::uncompressed_bytes_size;
+				
+				const codon_t* codons = (const codon_t*) (&rle1 + 1);
+				
+				const uint32_t n_codons = rle1.data_size;
+				
+				size_t n_pixels = uncompressed_bytes_size( codons, n_codons );
+				
+				if ( byte_t* bytes_buffer = (byte_t*) malloc( n_pixels ) )
+				{
+					decompress_bytes( bytes_buffer, codons, n_codons );
+					
+					int h = rle1.height;
+					int w = rle1.width;
+					
+					free( buffer );
+					
+					buffer = bytes_buffer;
+					
+					char* p = (char*) bytes_buffer;
+					
+					image = create_gray_paint_image( w, h, 8, rowpix, p );
+				}
 			}
 		}
 		
