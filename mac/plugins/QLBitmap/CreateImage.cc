@@ -42,17 +42,20 @@ CGImageRef CreateImageFromPath( const char* path )
 	{
 		ssize_t n = read( fd, buffer, size );
 		
-		const bits::header& bits = *(const bits::header*) buffer;
-		
-		if ( n == size  &&  valid( bits, size ) )
+		if ( n == size )
 		{
-			const int stride = bits.stride;
-			const int height = bits.height;
-			const int width  = bits.width;
+			const bits::header& bits = *(const bits::header*) buffer;
 			
-			char* p = (char*) buffer + sizeof (bits::header);
-			
-			image = create_gray_paint_image( width, height, 1, stride, p );
+			if ( valid( bits, size ) )
+			{
+				const int stride = bits.stride;
+				const int height = bits.height;
+				const int width  = bits.width;
+				
+				char* p = (char*) buffer + sizeof (bits::header);
+				
+				image = create_gray_paint_image( width, height, 1, stride, p );
+			}
 		}
 		
 		free( buffer );
