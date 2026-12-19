@@ -43,7 +43,7 @@ void report_error( const char* path, uint32_t err )
 }
 
 static
-void pntg2skif( const char* buffer, size_t n, const char* path )
+void pntg2skif( const void* buffer, size_t n, const char* path )
 {
 	const Byte* p = (const Byte*) buffer;
 	
@@ -173,9 +173,20 @@ int main( int argc, char** argv )
 		return 1;
 	}
 	
-	char buffer[ 53072 ];
+	enum
+	{
+		max_PNTG_size = 53072,
+	};
 	
-	ssize_t n_read = read( fd, buffer, sizeof buffer );
+	void* buffer = malloc( max_PNTG_size );
+	
+	if ( ! buffer )
+	{
+		WARN( "out of memory" );
+		return 1;
+	}
+	
+	ssize_t n_read = read( fd, buffer, max_PNTG_size );
 	
 	if ( n_read < 0 )
 	{
@@ -190,6 +201,8 @@ int main( int argc, char** argv )
 	}
 	
 	pntg2skif( buffer, n_read, output_path );
+	
+	free( buffer );
 	
 	close( fd );
 	
