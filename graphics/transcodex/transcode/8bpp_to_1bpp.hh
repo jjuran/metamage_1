@@ -13,6 +13,12 @@ namespace transcode
 	typedef unsigned char Byte;
 	
 	
+#ifdef __MC68K__
+	
+	#pragma parameter _8bpp_to_8x_1bpp( __A0, __A1, __D0 )
+	
+#endif
+	
 	void _8bpp_to_8x_1bpp( const Byte* src, Byte* dst, long n );
 	
 	inline
