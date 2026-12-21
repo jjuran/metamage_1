@@ -223,7 +223,7 @@ my %fsmap =
 			# Misc
 			\ qw( chain chess-test copier divide graft jtest pause th zpipe ),
 			# Graphics
-			\ qw( bits2pict ),
+			\ qw( bits-info bits2pict bits2rle1 rle1-info rle12bits ),
 			# Mac-specific
 			\ qw( AFPServer CurPageOption GetCatInfo adbs beep cds crsr
 				deicon drives drvr err2text gdev hfs-pathname keymods
