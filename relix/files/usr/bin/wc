@@ -187,8 +187,9 @@ foreach my $filename (@ARGV) {
             }
         }
         if ($opt{'w'}) {
-            @words = split(/\w+/,$_);
-            $words += $#words;
+            @words = split(/\W+/," $_");
+            shift(@words);
+            $words += @words;
         }
         if ($opt{'m'}) {
             @chars = m/$encoding/gox;
@@ -200,8 +201,6 @@ foreach my $filename (@ARGV) {
     }
     close(FH);
     if ($paras > 1) { $paras--; }
- #   if ($words > 0) { $words--; }
-    if ($words > 1) { $words--; }
     $total_paras += $paras;
     $total_lines += $lines; $total_words += $words; 
     $total_chars += $chars; $total_bytes += $bytes; 
