@@ -7,15 +7,15 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-// Standard C++
-#include <algorithm>
-
 // command
 #include "command/get_option.hh"
 
 // chars
 #include "charsets/MacRoman.hh"
 #include "encoding/utf8.hh"
+
+// gear
+#include "gear/replace.hh"
 
 // poseven
 #include "poseven/functions/execvp.hh"
@@ -282,7 +282,7 @@ namespace tool
 					}
 					
 					// FIXME:  Deal with CRLF newlines
-					std::replace( begin, end, '\r', '\n' );
+					gear::replace_bytes( begin, sb.st_size, '\r', '\n' );
 					
 					const p7::fd_t writer = p7::fd_t( pipe_ends[1] );
 					
