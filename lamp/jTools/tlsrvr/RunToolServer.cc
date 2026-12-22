@@ -24,6 +24,7 @@
 // Standard C
 #include <signal.h>
 #include <stdlib.h>
+#include <string.h>
 
 // Standard C++
 #include <algorithm>
@@ -60,6 +61,12 @@
 // tlsrvr
 #include "escape.hh"
 
+
+static inline
+bool equal( const char* a, const char* b, long n )
+{
+	return memcmp( a, b, n ) == 0;
+}
 
 namespace tool
 {
@@ -330,7 +337,7 @@ namespace tool
 	{
 		const char* a_begin = a_end - b_length;
 		
-		return a_length >= b_length  &&  std::equal( a_begin, a_end, b_begin );
+		return a_length >= b_length  &&  equal( a_begin, b_begin, b_length );
 	}
 	
 	static bool find_from_end( const char* begin,
@@ -338,11 +345,9 @@ namespace tool
 	                           const char* pattern,
 	                           size_t length )
 	{
-		const char* pattern_end = pattern + length;
-		
 		for ( const char* p = end - length;  p >= begin;  --p )
 		{
-			if ( std::equal( pattern, pattern_end, p ) )
+			if ( equal( pattern, p, length ) )
 			{
 				return true;
 			}
@@ -358,7 +363,7 @@ namespace tool
 	{
 		const size_t a_length = a_end - a_begin;
 		
-		return a_length == b_length  &&  std::equal( a_begin, a_end, b_begin );
+		return a_length == b_length  &&  equal( a_begin, b_begin, a_length );
 	}
 	
 	static bool user_cancelled( const plus::string& errors )
