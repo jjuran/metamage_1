@@ -6,7 +6,6 @@
 #include "A-line/Compile.hh"
 
 // Standard C++
-#include <algorithm>
 #include <set>
 #include <vector>
 
@@ -76,6 +75,8 @@ namespace tool
 	
 	using namespace io::path_descent_operators;
 	
+	
+	typedef std::set< plus::string > StringSet;
 	
 	typedef Command (*CompileCommandMaker)( const CompilerOptions&  options,
 	                                        const plus::string&     source_pathname,
@@ -414,9 +415,9 @@ namespace tool
 		return compile;
 	}
 	
-	static void get_recursive_includes( const Project&             project,
-	                                    const plus::string&        source_pathname,
-	                                    std::set< plus::string >&  result )
+	static void get_recursive_includes( const Project&       project,
+	                                    const plus::string&  source_pathname,
+	                                    StringSet&           result )
 	{
 		const StringVector& includes = GetIncludes( source_pathname ).user;
 		
@@ -440,9 +441,9 @@ namespace tool
 		}
 	}
 	
-	static void write_dependencies_file( p7::fd_t output, const std::set< plus::string >& includes )
+	static void write_dependencies_file( p7::fd_t output, const StringSet& includes )
 	{
-		typedef std::set< plus::string >::const_iterator Iter;
+		typedef StringSet::const_iterator Iter;
 		
 		size_t length = 0;
 		
@@ -470,7 +471,7 @@ namespace tool
 		p7::write( output, contents );
 	}
 	
-	static void read_dependencies_file( p7::fd_t input_fd, std::set< plus::string >& includes )
+	static void read_dependencies_file( p7::fd_t input_fd, StringSet& includes )
 	{
 		text_input::feed feed;
 		
@@ -561,7 +562,7 @@ namespace tool
 				
 				time_t includes_stamp;
 				
-				std::set< plus::string > includes;
+				StringSet includes;
 				
 				if ( has_dot_d )
 				{
