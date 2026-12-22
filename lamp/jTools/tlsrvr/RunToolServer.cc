@@ -26,9 +26,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// Standard C++
-#include <algorithm>
-
 // Iota
 #include "iota/strings.hh"
 
@@ -42,6 +39,9 @@
 // mac-proc-utils
 #include "mac_proc/find_process.hh"
 #include "mac_proc/launch_application.hh"
+
+// gear
+#include "gear/replace.hh"
 
 // plus
 #include "plus/mac_utf8.hh"
@@ -325,7 +325,7 @@ namespace tool
 	
 	static void ConvertAndDumpMacText( plus::var_string& text, p7::fd_t fd )
 	{
-		std::replace( text.begin(), text.end(), '\r', '\n' );
+		gear::replace_bytes( text.begin(), text.size(), '\r', '\n' );
 		
 		p7::write( fd, plus::utf8_from_mac( text ) );
 	}
