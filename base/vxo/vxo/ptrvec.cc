@@ -166,7 +166,7 @@ anyptr_t* PtrVec::insert_nothrow( Item* loc, const_iterator begin, const_iterato
 {
 	const size_t n = end - begin;
 	
-	anyptr_t* ptr = insert_n( loc, n );
+	anyptr_t* ptr = insert_n_nothrow( loc, n );
 	
 	if ( ptr )
 	{
