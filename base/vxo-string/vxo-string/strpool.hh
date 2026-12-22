@@ -6,6 +6,9 @@
 #ifndef VXOSTRING_STRPOOL_HH
 #define VXOSTRING_STRPOOL_HH
 
+// iota
+#include "iota/class.hh"
+
 // vxo
 #include "vxo/ptrvec.hh"
 
@@ -38,14 +41,13 @@ namespace vxo
 	
 	class StrPool
 	{
+		NON_COPYABLE( StrPool )
+		NO_NEW_DELETE
+		
 		private:
 			UPtrVec< Lane > its_lanes;
 			
 			UPtrVec< const char > its_bone;
-			
-			// non-copyable
-			StrPool           ( const StrPool& );
-			StrPool& operator=( const StrPool& );
 		
 		public:
 			typedef const char* Item;
