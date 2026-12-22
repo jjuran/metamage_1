@@ -28,7 +28,7 @@ const size_t minimum_elements = minimum_capacity / sizeof (PtrVec::Item);
 
 PtrVec::PtrVec()
 {
-	u.str.pointer  = NULL;
+	u.str.pointer  = (char*) -1;  // arbitrary non-NULL value
 	u.str.length   = 0;
 	u.str.capacity = 0;
 	
@@ -58,7 +58,7 @@ anyptr_t* PtrVec::expand_by_nothrow( size_t n )
 		
 		char* alloc;
 		
-		if ( u.str.pointer == NULL )
+		if ( u.str.capacity == 0 )
 		{
 			if ( new_capacity < minimum_capacity )
 			{
@@ -97,13 +97,7 @@ anyptr_t* PtrVec::expand_by_nothrow( size_t n )
 
 anyptr_t* PtrVec::expand_by( size_t n )
 {
-	/*
-		If n == 0 and the vector hasn't been populated yet,
-		a successful expand_by_nothrow() call will return NULL.
-	*/
-	
-	return n ? required( expand_by_nothrow( n ) )
-	         : end();
+	return required( expand_by_nothrow( n ) );
 }
 
 anyptr_t* PtrVec::resize_nothrow( size_t n )
