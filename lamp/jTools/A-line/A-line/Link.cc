@@ -849,7 +849,7 @@ namespace tool
 		#if ALINE_RELIX_DEVELOPMENT
 			
 			case productSharedLib:
-				command.push_back( cmdgen.MWTargetSharedLibrary() );
+				command.push_back( "-dynamic" );
 				break;
 			
 			case productINIT:

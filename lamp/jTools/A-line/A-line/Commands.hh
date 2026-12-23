@@ -61,12 +61,6 @@ namespace tool
 		
 		Command AllCompilerOptions() const;
 		
-		// CodeWarrior only
-		const char* MWTargetSharedLibrary() const
-		{
-			return "-dynamic";
-		}
-		
 		const char* LinkerOptions() const;
 		
 	};
