@@ -45,6 +45,10 @@ sub get_pkgconfig
 			
 			@config = split / /, $config;
 		}
+		elsif ( grep { /^--libs$/ } @opts  and  grep { /^libcrypto$/ } @pkgs )
+		{
+			@config = '-lcrypto';
+		}
 	}
 	
 	return @config;
