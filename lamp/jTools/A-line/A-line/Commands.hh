@@ -61,16 +61,6 @@ namespace tool
 		
 		Command AllCompilerOptions() const;
 		
-		Command ResourceTypeAndID( const char* type_and_id ) const
-		{
-			return MakeCommand( "-rt", type_and_id );
-		}
-		
-		Command ResourceName( const char* name ) const
-		{
-			return MakeCommand( "-rsrcname", name );
-		}
-		
 		// CodeWarrior only
 		const char* MWTargetSharedLibrary() const
 		{

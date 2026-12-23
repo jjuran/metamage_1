@@ -58,6 +58,18 @@ namespace tool
 	
 	bool avoid_long_names;
 	
+	static
+	Command ResourceTypeAndID( const char* type_and_id )
+	{
+		return MakeCommand( "-rt", type_and_id );
+	}
+	
+	static
+	Command ResourceName( const char* name )
+	{
+		return MakeCommand( "-rsrcname", name );
+	}
+	
 	class RemoveDirTask : public Task
 	{
 		private:
@@ -843,23 +855,23 @@ namespace tool
 			case productINIT:
 				fileType = "INIT";
 				
-				AugmentCommand( command, cmdgen.ResourceTypeAndID( "INIT=0" ) );
+				AugmentCommand( command, ResourceTypeAndID( "INIT=0" ) );
 				break;
 			
 			case productDA:
 				fileType = "dfil";
 				creator  = "MACS";
 				
-				AugmentCommand( command, cmdgen.ResourceTypeAndID( "DRVR=0" ) );
-				AugmentCommand( command, cmdgen.ResourceName     ( linkName.c_str() ) );
+				AugmentCommand( command, ResourceTypeAndID( "DRVR=0" ) );
+				AugmentCommand( command, ResourceName     ( linkName.c_str() ) );
 				break;
 			
 			case productDriver:
 				fileType = "DRVR";
 				creator  = "RSED";
 				
-				AugmentCommand( command, cmdgen.ResourceTypeAndID( "DRVR=0" ) );
-				AugmentCommand( command, cmdgen.ResourceName     ( linkName.c_str() ) );
+				AugmentCommand( command, ResourceTypeAndID( "DRVR=0" ) );
+				AugmentCommand( command, ResourceName     ( linkName.c_str() ) );
 				break;
 			
 		#endif
