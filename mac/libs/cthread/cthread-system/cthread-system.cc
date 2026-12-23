@@ -18,6 +18,9 @@
 // mac-config
 #include "mac_config/upp-macros.hh"
 
+// mac-env-utils
+#include "mac_env/default_thread_stack_size.hh"
+
 // mac-sys-utils
 #include "mac_sys/current_thread_stack_space.hh"
 #include "mac_sys/gestalt.hh"
@@ -33,16 +36,6 @@
 
 #pragma exceptions off
 
-
-#ifdef __APPLE__
-#ifndef MAC_OS_X_VERSION_10_3
-/*
-	In Mac OS X 10.2, GetDefaultThreadStackSize() emits console log noise and
-	returns an error, so just don't call it at all.
-*/
-#define GetDefaultThreadStackSize( style, size_out )  0
-#endif
-#endif
 
 namespace cthread {
 namespace system  {
@@ -98,14 +91,16 @@ namespace system  {
 	
 	thread_id create_thread( parameter_block& pb, unsigned stack_size )
 	{
+		using mac::env::default_thread_stack_size;
+		
+		OSErr err;
+		
 		DEFINE_TPP( ThreadEntry, ThreadEntry )
 		
 		DEFINE_TPP( ThreadSwitch, ThreadSwitchIn  )
 		DEFINE_TPP( ThreadSwitch, ThreadSwitchOut )
 		
-		::Size size = 0;
-		
-		OSStatus err = GetDefaultThreadStackSize( kCooperativeThread, &size );
+		Size size = default_thread_stack_size();
 		
 		if ( size > stack_size )
 		{
