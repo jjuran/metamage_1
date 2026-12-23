@@ -15,16 +15,28 @@
 #include <Threads.h>
 #endif
 
+// mac-env-utils
+#include "mac_env/has/ThreadManager.hh"
+
 
 namespace mac {
 namespace env {
 	
 	long default_thread_stack_size()
 	{
+		using mac::env::has_broken_GetDefaultThreadStackSize;
+		
 		::Size size = 0;
 		
-		// Jaguar returns paramErr
-		OSStatus err = ::GetDefaultThreadStackSize( kCooperativeThread, &size );
+		/*
+			In Mac OS X 10.2, GetDefaultThreadStackSize() emits console
+			log noise and returns an error, so just don't call it at all.
+		*/
+		
+		if ( ! has_broken_GetDefaultThreadStackSize() )
+		{
+			GetDefaultThreadStackSize( kCooperativeThread, &size );
+		}
 		
 		return size;
 	}
