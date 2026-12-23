@@ -31,11 +31,11 @@ sub get_pkgconfig
 	
 	my @config;
 	
-	if ( $has_pkgconfig )
+	my $module = $self->{FROM};
+	
+	if ( my @pkgs = @{$module->{DESC}{DATA}{'pkg-config'} || []} )
 	{
-		my $module = $self->{FROM};
-		
-		if ( my @pkgs = @{$module->{DESC}{DATA}{'pkg-config'} || []} )
+		if ( $has_pkgconfig )
 		{
 			my $pkgconfig = join " ", 'pkg-config', @opts, @pkgs;
 			
