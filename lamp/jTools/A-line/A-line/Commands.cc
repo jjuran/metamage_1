@@ -14,6 +14,16 @@
 namespace tool
 {
 	
+	Command MakeCommand( const char* a, const char* b )
+	{
+		Command result;
+		
+		result.push_back( a );
+		result.push_back( b );
+		
+		return result;
+	}
+	
 	Command& AugmentCommand( Command& command, const Command& more )
 	{
 		command.insert( command.end(), more.begin(), more.end() );
@@ -29,6 +39,11 @@ namespace tool
 		}
 		
 		return command;
+	}
+	
+	Command OutputOption( const char* pathname )
+	{
+		return MakeCommand( "-o", pathname );
 	}
 	
 	
@@ -61,6 +76,11 @@ namespace tool
 		return gnu ? "cc" : "mwcc";
 	}
 	
+	Command CommandGenerator::CompilerName() const
+	{
+		return MakeCommand( UnixCompilerName(), "-c" );
+	}
+	
 	const char* CommandGenerator::LinkerName() const
 	{
 		if ( const char* ld = getenv( "LD" ) )
@@ -69,6 +89,92 @@ namespace tool
 		}
 		
 		return gnu ? "c++" : "ld";
+	}
+	
+	Command CommandGenerator::LanguageOptions() const
+	{
+		Command result;
+		
+		if ( machO )
+		{
+			// Pascal strings are Mac-only, but implied until OS X
+			result.push_back( "-fpascal-strings" );
+			
+			if ( ppc )
+			{
+				result.push_back( "-fasm-blocks" );
+			}
+		}
+		
+		if ( !gnu )
+		{
+			// gcc won't compile shared_ptr without RTTI;
+			// otherwise we can turn it off since we don't use it
+			result.push_back( "-fno-rtti" );
+		}
+		
+		return result;
+	}
+	
+	Command CommandGenerator::TargetArchitecture() const
+	{
+		if ( ! ALINE_CROSS_DEVELOPMENT )
+		{
+			return Command();
+		}
+		
+		const char* arch = ppc  ? "ppc"
+		                 : m68k ? "m68k"
+		                 :        "i386";
+		
+		return MakeCommand( "-arch", arch );
+	}
+	
+	Command CommandGenerator::CodeGenOptions() const
+	{
+		Command result;
+		
+		result.push_back( Optimization() );
+		
+		if ( sym )
+		{
+			result.push_back( "-g" );
+		}
+		
+		if ( pc_rel )
+		{
+			result.push_back( "-mpcrel" );
+		}
+		
+		if ( m68k && cfm )
+		{
+			result.push_back( "-mCFM" );
+		}
+		
+		if ( a4 )
+		{
+			result.push_back( "-mA4-globals" );
+		}
+		
+		return result;
+	}
+	
+	Command CommandGenerator::AllCompilerOptions() const
+	{
+		Command result;
+		
+		AugmentCommand( result, TargetArchitecture() );
+		AugmentCommand( result, LanguageOptions   () );
+		AugmentCommand( result, CodeGenOptions    () );
+		
+		return result;
+	}
+	
+	const char* CommandGenerator::LinkerOptions() const
+	{
+		return + sym || gnu ? ""
+		       : debug      ? "-S"
+		       :              "-s";
 	}
 	
 }
