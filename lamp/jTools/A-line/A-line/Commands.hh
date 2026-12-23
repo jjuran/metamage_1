@@ -48,15 +48,6 @@ namespace tool
 		
 		Command LanguageOptions() const;
 		
-		
-		const char* Optimization() const
-		{
-			return   sym   ? "-O0"
-			       : debug ? "-O2"
-			       : gnu   ? "-O2"
-			       :         "-O4";
-		}
-		
 		Command CodeGenOptions() const;
 		
 		Command AllCompilerOptions() const;

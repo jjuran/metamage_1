@@ -134,7 +134,12 @@ namespace tool
 	{
 		Command result;
 		
-		result.push_back( Optimization() );
+		const char* optimization = sym   ? "-O0"
+		                         : debug ? "-O2"
+		                         : gnu   ? "-O2"
+		                         :         "-O4";
+		
+		result.push_back( optimization );
 		
 		if ( sym )
 		{
