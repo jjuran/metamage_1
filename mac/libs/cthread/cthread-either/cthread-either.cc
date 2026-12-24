@@ -13,8 +13,8 @@
 #include "cthread-system.hh"
 #endif
 
-// mac-sys-utils
-#include "mac_sys/has/ThreadManager.hh"
+// mac-env-utils
+#include "mac_env/has/ThreadManager.hh"
 
 
 #pragma exceptions off
@@ -52,7 +52,7 @@ namespace cthread
 namespace cthread {
 namespace either  {
 	
-	static const bool has_ThreadManager = mac::sys::has_ThreadManager();
+	static const bool has_ThreadManager = mac::env::has_ThreadManager();
 	
 	thread_id create_thread( parameter_block& pb, unsigned stack_size )
 	{

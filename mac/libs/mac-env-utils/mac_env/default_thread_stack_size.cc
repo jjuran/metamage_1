@@ -3,7 +3,7 @@
 	----------------------------
 */
 
-#include "mac_sys/default_thread_stack_size.hh"
+#include "mac_env/default_thread_stack_size.hh"
 
 // Mac OS X
 #ifdef __APPLE__
@@ -17,7 +17,7 @@
 
 
 namespace mac {
-namespace sys {
+namespace env {
 	
 	long default_thread_stack_size()
 	{

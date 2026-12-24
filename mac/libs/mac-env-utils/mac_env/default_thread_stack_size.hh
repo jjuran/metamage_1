@@ -3,11 +3,12 @@
 	----------------------------
 */
 
-#ifndef MACSYS_DEFAULTTHREADSTACKSIZE_HH
-#define MACSYS_DEFAULTTHREADSTACKSIZE_HH
+#ifndef MACENV_DEFAULTTHREADSTACKSIZE_HH
+#define MACENV_DEFAULTTHREADSTACKSIZE_HH
+
 
 namespace mac {
-namespace sys {
+namespace env {
 	
 	long default_thread_stack_size();
 	

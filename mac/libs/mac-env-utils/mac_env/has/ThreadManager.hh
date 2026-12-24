@@ -3,8 +3,8 @@
 	----------------
 */
 
-#ifndef MACSYS_HAS_THREADMANAGER_HH
-#define MACSYS_HAS_THREADMANAGER_HH
+#ifndef MACENV_HAS_THREADMANAGER_HH
+#define MACENV_HAS_THREADMANAGER_HH
 
 // Mac OS
 #ifndef __TARGETCONDITIONALS__
@@ -15,13 +15,13 @@
 #include "mac_glue/Gestalt.hh"
 
 
-#define mac_sys_LOWMEM( addr, type )  (*(type*) (addr))
+#define mac_env_LOWMEM( addr, type )  (*(type*) (addr))
 
-#define mac_sys_SysVersion  mac_sys_LOWMEM( 0x015A, short )
+#define mac_env_SysVersion  mac_env_LOWMEM( 0x015A, short )
 
 
 namespace mac {
-namespace sys {
+namespace env {
 	
 	inline
 	bool has_ThreadManager()
@@ -33,7 +33,7 @@ namespace sys {
 			gestaltThreadMgrAttr = 'thds',
 		};
 		
-		return (! TARGET_CPU_68K       ||  mac_sys_SysVersion >= 0x0700   )  &&
+		return (! TARGET_CPU_68K       ||  mac_env_SysVersion >= 0x0700   )  &&
 		       (TARGET_API_MAC_CARBON  ||  gestalt( gestaltThreadMgrAttr ));
 	}
 	

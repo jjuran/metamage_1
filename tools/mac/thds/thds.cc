@@ -9,9 +9,9 @@
 // Standard C
 #include <string.h>
 
-// mac-sys-utils
-#include "mac_sys/default_thread_stack_size.hh"
-#include "mac_sys/has/ThreadManager.hh"
+// mac-env-utils
+#include "mac_env/default_thread_stack_size.hh"
+#include "mac_env/has/ThreadManager.hh"
 
 // gear
 #include "gear/inscribe_decimal.hh"
@@ -30,7 +30,7 @@ bool wrote( int fd, const void* buffer, size_t n )
 
 int main( int argc, char** argv )
 {
-	using namespace mac::sys;
+	using namespace mac::env;
 	
 	if ( has_ThreadManager() )
 	{
