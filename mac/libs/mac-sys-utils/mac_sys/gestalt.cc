@@ -8,12 +8,15 @@
 // mac-glue-utils
 #include "mac_glue/Gestalt.hh"
 
-// mac-sys-utils
-#include "mac_sys/has/Gestalt.hh"
+// mac-env-utils
+#include "mac_env/has/Gestalt.hh"
 
 
 namespace mac {
 namespace sys {
+
+using mac::env::has_Gestalt;
+
 
 long gestalt( unsigned long selector, long default_value )
 {

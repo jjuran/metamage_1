@@ -18,8 +18,8 @@
 #include <MacErrors.h>
 #endif
 
-// mac-sys-utils
-#include "mac_sys/has/Gestalt.hh"
+// mac-env-utils
+#include "mac_env/has/Gestalt.hh"
 
 // poseven
 #include "poseven/types/errno_t.hh"
@@ -75,7 +75,7 @@ namespace vfs
 	
 	filehandle_ptr open_gestalt( const node* that, int flags, mode_t mode )
 	{
-		if ( ! mac::sys::has_Gestalt() )
+		if ( ! mac::env::has_Gestalt() )
 		{
 			p7::throw_errno( ENOENT );
 		}
