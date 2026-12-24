@@ -42,6 +42,46 @@ sha512_ROTR64(uint64_t x, int k) {
 	return (x >> k) | (x << (64 - k));
 }
 
+#if defined( __MC68K__ )  ||  defined( __POWERPC__ )
+
+static
+uint64_t
+sha512_LOAD64_BE( const uint8_t* p )
+{
+	uint64_t result;
+	
+	uint8_t* q = (uint8_t*) &result;
+	
+	*q++ = *p++;
+	*q++ = *p++;
+	*q++ = *p++;
+	*q++ = *p++;
+	*q++ = *p++;
+	*q++ = *p++;
+	*q++ = *p++;
+	*q++ = *p++;
+	
+	return result;
+}
+
+static
+void
+sha512_STORE64_BE( uint8_t* p, uint64_t v )
+{
+	const uint8_t* q = (uint8_t*) &v;
+	
+	*p++ = *q++;
+	*p++ = *q++;
+	*p++ = *q++;
+	*p++ = *q++;
+	*p++ = *q++;
+	*p++ = *q++;
+	*p++ = *q++;
+	*p++ = *q++;
+}
+
+#else
+
 static uint64_t
 sha512_LOAD64_BE(const uint8_t *p) {
 	return 
@@ -66,6 +106,8 @@ sha512_STORE64_BE(uint8_t *p, uint64_t v) {
 	p[6] = (uint8_t)(v >>  8);
 	p[7] = (uint8_t)(v      );
 }
+
+#endif
 
 #define Ch(x,y,z)  (z ^ (x & (y ^ z)))
 #define Maj(x,y,z) (((x | y) & z) | (x & y))
