@@ -37,6 +37,37 @@ namespace env {
 		       (TARGET_API_MAC_CARBON  ||  gestalt( gestaltThreadMgrAttr ));
 	}
 	
+	inline
+	bool has_broken_GetDefaultThreadStackSize()
+	{
+		using mac::glue::gestalt;
+		
+	#ifndef __MACTYPES__
+		
+		typedef unsigned long UInt32;
+		
+	#endif
+		
+		enum
+		{
+			gestaltSystemVersion = 'sysv',
+		};
+		
+		/*
+			In Mac OS X 10.2, GetDefaultThreadStackSize()
+			emits console log noise and returns an error.
+		*/
+		
+		if ( TARGET_API_MAC_CARBON )
+		{
+			UInt32 sysv = gestalt( gestaltSystemVersion );
+			
+			return sysv >= 0x1000  &&  sysv < 0x1030;
+		}
+		
+		return false;
+	}
+	
 }
 }
 
