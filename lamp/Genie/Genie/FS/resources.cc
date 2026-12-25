@@ -479,17 +479,19 @@ void rsrc_file_rename( const vfs::node* that, const vfs::node* destination )
 	
 	if ( Handle r = Get1Resource( old_res.type, old_res.id ) )
 	{
+		err = noErr;
+		
 		if ( new_res.id != old_res.id )
 		{
 			if ( Handle dupe = Get1Resource( new_res.type, new_res.id ) )
 			{
 				RemoveResource( dupe );
 			}
+			
+			SetResInfo( r, new_res.id, NULL );
+			
+			err = res_error();
 		}
-		
-		SetResInfo( r, new_res.id, NULL );
-		
-		err = res_error();
 	}
 	
 	::SetResLoad( true );
