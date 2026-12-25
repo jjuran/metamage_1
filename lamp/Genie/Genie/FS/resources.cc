@@ -502,9 +502,12 @@ void rsrc_file_rename( const vfs::node* that, const vfs::node* destination )
 				}
 			}
 			
-			SetResInfo( r, new_res.id, NULL );
-			
-			err = res_error();
+			if ( err == noErr )
+			{
+				SetResInfo( r, new_res.id, NULL );
+				
+				err = res_error();
+			}
 		}
 	}
 	
