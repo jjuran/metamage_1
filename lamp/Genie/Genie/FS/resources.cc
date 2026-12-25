@@ -448,7 +448,14 @@ void rsrc_file_remove( const vfs::node* that )
 	
 	RemoveResource( r );
 	
-	Mac::ThrowOSStatus( res_error() );
+	OSErr err = res_error();
+	
+	if ( err == noErr )
+	{
+		DisposeHandle( r );
+	}
+	
+	Mac::ThrowOSStatus( err );
 }
 
 static
@@ -486,6 +493,13 @@ void rsrc_file_rename( const vfs::node* that, const vfs::node* destination )
 			if ( Handle dupe = Get1Resource( new_res.type, new_res.id ) )
 			{
 				RemoveResource( dupe );
+				
+				err = res_error();
+				
+				if ( err == noErr )
+				{
+					DisposeHandle( dupe );
+				}
 			}
 			
 			SetResInfo( r, new_res.id, NULL );
