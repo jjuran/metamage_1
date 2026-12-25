@@ -52,7 +52,7 @@ namespace tool
 	
 	string_constant_vector global_include_search_paths;
 	
-	static std::vector< p7::fd_t > global_include_search_dirs;
+	static std::vector< int > global_include_search_dirs;
 	
 	static StrSet global_paths_once_included;
 	static StrMap global_memoized_include_guards;
@@ -113,7 +113,7 @@ namespace tool
 		
 		for ( size_t i = 0;  i < global_include_search_dirs.size();  ++i )
 		{
-			const p7::fd_t dirfd = global_include_search_dirs[ i ];
+			const int dirfd = global_include_search_dirs[ i ];
 			
 			struct stat sb;
 			
@@ -221,7 +221,7 @@ namespace tool
 		
 		const size_t i = lookup_path( include_path );
 		
-		const p7::fd_t dirfd = global_include_search_dirs[ i ];
+		const int dirfd = global_include_search_dirs[ i ];
 		
 		const char* found_path = global_include_search_paths[ i ];
 		
