@@ -269,7 +269,7 @@ bool handle_CGEvent( CGEventRef event, command_handler_proc command_handler )
 					If the mouseUp corresponds to a mouseDown
 					that either began or ended cursor ejection
 					(and thus was consumed without sending it),
-					then consume the mouseDown as well.
+					then consume the mouseUp as well.
 				*/
 				
 				ejection_click = false;
