@@ -105,8 +105,10 @@ namespace tool
 		return it  &&  is_defined( it->second );
 	}
 	
-	static size_t lookup_path( const plus::string& path )
+	static size_t lookup_path( const plus::string& pathname )
 	{
+		const char* path = pathname.c_str();
+		
 		for ( size_t i = 0;  i < global_include_search_dirs.size();  ++i )
 		{
 			const p7::fd_t dirfd = global_include_search_dirs[ i ];
@@ -126,7 +128,7 @@ namespace tool
 			}
 		}
 		
-		throw exception( path.c_str() );
+		throw exception( path );
 	}
 	
 	void include_file( const plus::string& target )
