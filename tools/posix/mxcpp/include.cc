@@ -5,6 +5,9 @@
 
 #include "include.hh"
 
+// POSIX
+#include <sys/stat.h>
+
 // Standard C
 #include <stdlib.h>
 #include <string.h>
@@ -26,7 +29,6 @@
 #include "vxo-string/strset.hh"
 
 // poseven
-#include "poseven/functions/fstatat.hh"
 #include "poseven/functions/open.hh"
 #include "poseven/functions/write.hh"
 
@@ -115,7 +117,7 @@ namespace tool
 			
 			struct stat sb;
 			
-			const bool exists = dirfd >= 0  &&  p7::fstatat( dirfd, path, sb );
+			bool exists = dirfd >= 0  &&  fstatat( dirfd, path, &sb, 0 ) == 0;
 			
 			/*
 				Don't just match any existing item.  If we're including
