@@ -75,16 +75,12 @@ namespace tool
 		
 		global_include_search_dirs.reserve( n );
 		
-		typedef string_constant_vector::const_iterator Iter;
-		
-		#define paths global_include_search_paths
-		
-		for ( Iter it = paths.begin();  it != paths.end();  ++it )
+		for ( size_t i = 0;  i < n;  ++i )
 		{
-			global_include_search_dirs.push_back( open_dir( *it ) );
+			const char* path = global_include_search_paths[ i ];
+			
+			global_include_search_dirs.push_back( open_dir( path ) );
 		}
-		
-		#undef paths
 		
 		return n;
 	}
