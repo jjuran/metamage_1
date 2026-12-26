@@ -6,6 +6,7 @@
 #include "include.hh"
 
 // POSIX
+#include <fcntl.h>
 #include <sys/stat.h>
 
 // Standard C
@@ -29,8 +30,8 @@
 #include "vxo-string/strset.hh"
 
 // poseven
-#include "poseven/functions/open.hh"
 #include "poseven/functions/write.hh"
+#include "poseven/types/errno_t.hh"
 
 // mxcpp
 #include "config.hh"
@@ -58,9 +59,14 @@ namespace tool
 	static StrMap global_memoized_include_guards;
 	
 	
-	static p7::fd_t open_dir( const char* path )
+	static inline
+	int open_dir( const char* path )
 	{
-		return p7::open( path, p7::o_rdonly | p7::o_directory ).release();
+		int fd = open( path, O_RDONLY | O_DIRECTORY );
+		
+		p7::throw_posix_result( fd );
+		
+		return fd;
 	}
 	
 	static size_t open_dirs()
