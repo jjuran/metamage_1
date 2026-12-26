@@ -6,6 +6,9 @@
 #ifndef RELIX_TASK_QUEUE_HH
 #define RELIX_TASK_QUEUE_HH
 
+// iota
+#include "iota/class.hh"
+
 
 namespace relix
 {
@@ -24,13 +27,12 @@ namespace relix
 	
 	class queue
 	{
+		NON_COPYABLE( queue )
+		NO_NEW_DELETE
+		
 		private:
 			queue_element* its_head;
 			queue_element* its_tail;
-			
-			// non-copyable
-			queue           ( const queue& );
-			queue& operator=( const queue& );
 		
 		public:
 			queue() : its_head(), its_tail()

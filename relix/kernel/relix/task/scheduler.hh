@@ -9,6 +9,9 @@
 // POSIX
 #include <sys/types.h>
 
+// iota
+#include "iota/class.hh"
+
 
 namespace relix
 {
@@ -54,10 +57,8 @@ namespace relix
 	
 	class synchronized_scope
 	{
-		private:
-			// non-copyable
-			synchronized_scope           ( const synchronized_scope& );
-			synchronized_scope& operator=( const synchronized_scope& );
+		NON_COPYABLE( synchronized_scope )
+		NO_NEW_DELETE
 		
 		public:
 			synchronized_scope()
@@ -73,10 +74,8 @@ namespace relix
 	
 	class unsynchronized_scope
 	{
-		private:
-			// non-copyable
-			unsynchronized_scope           ( const unsynchronized_scope& );
-			unsynchronized_scope& operator=( const unsynchronized_scope& );
+		NON_COPYABLE( unsynchronized_scope )
+		NO_NEW_DELETE
 		
 		public:
 			unsynchronized_scope()
