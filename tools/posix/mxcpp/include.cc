@@ -13,9 +13,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// Standard C++
-#include <vector>
-
 // Extended API Set Part 2
 #include "extended-api-set/part-2.h"
 
@@ -53,7 +50,7 @@ namespace tool
 	
 	string_constant_vector global_include_search_paths;
 	
-	static std::vector< int > global_include_search_dirs;
+	static int* global_include_search_dirs;
 	
 	static StrSet global_paths_once_included;
 	static StrMap global_memoized_include_guards;
@@ -73,13 +70,18 @@ namespace tool
 	{
 		const size_t n = global_include_search_paths.size();
 		
-		global_include_search_dirs.reserve( n );
+		global_include_search_dirs = (int*) malloc( n * sizeof (int) );
+		
+		if ( ! global_include_search_dirs )
+		{
+			throw exception( "*** out of memory ***" );
+		}
 		
 		for ( size_t i = 0;  i < n;  ++i )
 		{
 			const char* path = global_include_search_paths[ i ];
 			
-			global_include_search_dirs.push_back( open_dir( path ) );
+			global_include_search_dirs[ i ] = open_dir( path );
 		}
 		
 		return n;
@@ -113,7 +115,7 @@ namespace tool
 	{
 		const char* path = pathname.c_str();
 		
-		for ( size_t i = 0;  i < global_include_search_dirs.size();  ++i )
+		for ( size_t i = 0;  i < global_include_search_paths.size();  ++i )
 		{
 			const int dirfd = global_include_search_dirs[ i ];
 			
