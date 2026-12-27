@@ -32,7 +32,6 @@
 
 // vlib
 #include "vlib/array-utils.hh"
-#include "vlib/error.hh"
 #include "vlib/is_function.hh"
 #include "vlib/throw.hh"
 #include "vlib/dispatch/dispatch.hh"
@@ -46,7 +45,11 @@
 
 #define STRLEN( s ) (sizeof "" s - 1)
 
+#define STR_LEN( s )  s, STRLEN( s )
+
 #define UNDEFINED  "???"
+
+#define UNPRINTABLE  "<<unprintable>>"
 
 
 namespace vlib
@@ -334,8 +337,7 @@ namespace vlib
 				break;
 			
 			default:
-				INTERNAL_ERROR( "unsupported type in composite_length()" );
-				break;
+				return STRLEN( UNPRINTABLE );
 		}
 		
 		Expr* expr = value.expr();
@@ -466,8 +468,7 @@ namespace vlib
 				break;
 			
 			default:
-				INTERNAL_ERROR( "unsupported type in make_string()" );
-				break;
+				return (char*) mempcpy( p, STR_LEN( UNPRINTABLE ) );
 		}
 		
 		Expr* expr = value.expr();
