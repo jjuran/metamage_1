@@ -261,24 +261,22 @@ namespace vlib
 			case Op_predec:  case Op_postdec:  step = -1;  break;
 		}
 		
-		const bignum::integer& i = target.addr->number();
-		
-		Integer result = i + step;
+		bignum::integer& i = target.addr->number();
 		
 		switch ( op )
 		{
 			case Op_preinc:
 			case Op_predec:
-				assign( target, result );
+				i += step;
 				
-				return result;
+				return *target.addr;
 			
 			case Op_postinc:
 			case Op_postdec:
 				{
 					Value returned = *target.addr;
 					
-					assign( target, result );
+					i += step;
 					
 					return returned;
 				}
@@ -326,13 +324,11 @@ namespace vlib
 			THROW( "division by zero in update" );
 		}
 		
-		const bignum::integer& i = target.addr->number();
-		
-		bignum::integer j = i;
+		bignum::integer& i = target.addr->number();
 		
 		if ( op == Op_divide_by )
 		{
-			Value result = division( j, k );
+			Value result = division( i, k );
 			
 			assign( target, result );
 			
@@ -341,21 +337,17 @@ namespace vlib
 		
 		switch ( op )
 		{
-			case Op_increase_by:  j += k;  break;
-			case Op_decrease_by:  j -= k;  break;
-			case Op_multiply_by:  j *= k;  break;
-			case Op_div_int_by:   j /= k;  break;
-			case Op_remain_by:    j %= k;  break;
+			case Op_increase_by:  i += k;  break;
+			case Op_decrease_by:  i -= k;  break;
+			case Op_multiply_by:  i *= k;  break;
+			case Op_div_int_by:   i /= k;  break;
+			case Op_remain_by:    i %= k;  break;
 			
 			default:
 				break;
 		}
 		
-		Integer result = j;
-		
-		assign( target, result );
-		
-		return result;
+		return *target.addr;
 	}
 	
 	static const operators ops =
