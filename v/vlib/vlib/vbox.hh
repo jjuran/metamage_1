@@ -98,6 +98,8 @@ namespace vlib
 			vu u;
 		
 		public:
+			bool has_extent() const;
+			
 			~vbox();
 			
 			vbox( char semantics = 0, short flags = 0 )
@@ -131,8 +133,6 @@ namespace vlib
 			const void* transfer_extent();
 			
 			unsigned long refcount() const;
-			
-			bool has_extent() const  { return int8_t( u.alloc.type ) < 0; }
 			
 			char semantics() const  { return u.alloc.semantics; }
 			

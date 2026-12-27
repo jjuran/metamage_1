@@ -30,6 +30,11 @@ namespace vlib
 		return ibox.size > 0;
 	}
 	
+	bool vbox::has_extent() const
+	{
+		return int8_t( u.alloc.type ) < 0;
+	}
+	
 	vbox::~vbox()
 	{
 		if ( has_extent() )
