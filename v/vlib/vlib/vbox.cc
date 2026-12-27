@@ -32,7 +32,11 @@ namespace vlib
 	
 	bool vbox::has_extent() const
 	{
-		return int8_t( u.alloc.type ) < 0;
+		int8_t type = u.alloc.type;
+		
+		return (type < 0)                                               ||
+		       (type == Vbox_string  &&  string_has_extent( u.chars ))  ||
+		       (type == Vbox_bigint  &&  bigint_has_extent( u.ibox  ));
 	}
 	
 	vbox::~vbox()
