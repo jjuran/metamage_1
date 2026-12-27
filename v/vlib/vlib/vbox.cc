@@ -107,14 +107,9 @@ namespace vlib
 		if ( string_has_extent( u.chars ) )
 		{
 			vxo::extent_add_ref( u.alloc.pointer );
-			
-			u.alloc.type = Vbox_alloc;
-		}
-		else
-		{
-			u.alloc.type = Vbox_string;
 		}
 		
+		u.alloc.type      = Vbox_string;
 		u.alloc.semantics = semantics;
 		u.alloc.flags     = flags;
 	}
@@ -126,14 +121,9 @@ namespace vlib
 		if ( bigint_has_extent( u.ibox ) )
 		{
 			vxo::extent_add_ref( u.alloc.pointer );
-			
-			u.alloc.type = Vbox_alloc;
-		}
-		else
-		{
-			u.alloc.type = Vbox_bigint;
 		}
 		
+		u.alloc.type      = Vbox_bigint;
 		u.alloc.semantics = semantics;
 		u.alloc.flags     = flags;
 	}
