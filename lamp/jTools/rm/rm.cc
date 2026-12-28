@@ -3,6 +3,11 @@
 	-----
 */
 
+#ifdef __APPLE__
+// Include <sys/types.h> before <dirent.h> to compile with Mac OS X 10.2's SDK.
+#include <sys/types.h>
+#endif
+
 // POSIX
 #include <dirent.h>
 #include <sys/stat.h>
