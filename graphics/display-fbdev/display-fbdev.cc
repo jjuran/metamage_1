@@ -28,6 +28,9 @@
 // more-posix
 #include "more/perror.hh"
 
+// fbdev-utils
+#include "fbdev/framebuffer.hh"
+
 // command
 #include "command/get_option.hh"
 
@@ -56,8 +59,6 @@
 #define KDMODE  CONFIG_INSTALL_PREFIX "/lib/metamage/kdmode"
 
 #define PROGRAM  "display-fbdev"
-
-#define DEFAULT_FB_PATH  "/dev/fb0"
 
 #define STR_LEN( s )  "" s, (sizeof s - 1)
 
@@ -133,14 +134,6 @@ static inline
 size_t min( size_t a, size_t b )
 {
 	return b < a ? b : a;
-}
-
-static inline
-const char* get_framebuffer()
-{
-	const char* framebuffer = getenv( "FRAMEBUFFER" );
-	
-	return framebuffer ? framebuffer : DEFAULT_FB_PATH;
 }
 
 static
@@ -931,7 +924,7 @@ int main( int argc, char** argv )
 	
 	const raster_desc& desc = loaded_raster.meta->desc;
 	
-	fb::handle fbh( get_framebuffer() );
+	fb::handle fbh( fbdev::getenv_framebuffer() );
 	
 	fb_var_screeninfo var_info = get_var_screeninfo( fbh );
 	
