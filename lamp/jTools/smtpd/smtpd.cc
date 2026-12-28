@@ -14,7 +14,9 @@
 // POSIX
 #include <arpa/inet.h>
 #include <netinet/in.h>
-#include <sys/socket.h>
+
+// compat
+#include "sockets/socket.h"
 
 // more-libc
 #include "more/string.h"
@@ -47,12 +49,6 @@
 
 // Orion
 #include "Orion/Main.hh"
-
-#ifdef __APPLE__
-#ifndef _SOCKLEN_T
-typedef int socklen_t;
-#endif
-#endif
 
 
 namespace tool

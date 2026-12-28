@@ -16,10 +16,12 @@
 // POSIX
 #include <arpa/inet.h>
 #include <netinet/in.h>
-#include <sys/socket.h>
 
 // Standard C
 #include <string.h>
+
+// compat
+#include "sockets/socket.h"
 
 // more-libc
 #include "more/string.h"
@@ -70,11 +72,6 @@ typedef unsigned int OSType;
 // Orion
 #include "Orion/Main.hh"
 
-#ifdef __APPLE__
-#ifndef _SOCKLEN_T
-typedef int socklen_t;
-#endif
-#endif
 
 #if TARGET_OS_MAC  &&  ! __LP64__
 #define CONFIG_FSSPEC_CALL_DEFS  1
