@@ -13,19 +13,13 @@
 
 // Standard C
 #include <stdio.h>
-#include <stdlib.h>
+
+// fbdev-utils
+#include "fbdev/framebuffer.hh"
 
 
 #define PROGRAM  "redraw-screen"
 
-
-static inline
-const char* get_framebuffer()
-{
-	const char* framebuffer = getenv( "FRAMEBUFFER" );
-	
-	return framebuffer ? framebuffer : "/dev/fb0";
-}
 
 static
 void check_nok( const char* s, int nok )
@@ -40,7 +34,7 @@ void check_nok( const char* s, int nok )
 
 int main( int argc, char** argv )
 {
-	const char* framebuffer = get_framebuffer();
+	const char* framebuffer = fbdev::getenv_framebuffer();
 	
 	int fd = open( framebuffer, O_WRONLY );
 	
