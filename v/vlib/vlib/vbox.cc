@@ -17,6 +17,18 @@ namespace vlib
 	
 	const int vbox_inline_size = sizeof (vu_string) - 1;
 	
+	static inline
+	bool string_has_extent( const vu_chars& chars )
+	{
+		return chars.data[ vbox_inline_size ] < 0;
+	}
+	
+	static inline
+	bool bigint_has_extent( const vu_ibox& ibox )
+	{
+		return ibox.size > 0;
+	}
+	
 	vbox::~vbox()
 	{
 		if ( has_extent() )
@@ -82,7 +94,7 @@ namespace vlib
 	{
 		(vu_string&) *this = s;
 		
-		if ( u.chars.data[ vbox_inline_size ] < 0 )
+		if ( string_has_extent( u.chars ) )
 		{
 			vxo::extent_add_ref( u.alloc.pointer );
 			
@@ -101,7 +113,7 @@ namespace vlib
 	{
 		(vu_ibox&) *this = ix;
 		
-		if ( u.ibox.size > 0 )
+		if ( bigint_has_extent( u.ibox ) )
 		{
 			vxo::extent_add_ref( u.alloc.pointer );
 			
