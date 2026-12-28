@@ -95,16 +95,6 @@ void report_error( const char* path, uint32_t err )
 }
 
 static
-void close_without_errno( int fd )
-{
-	const int saved_errno = errno;
-	
-	close( fd );
-	
-	errno = saved_errno;
-}
-
-static
 int create_raster( const char* path )
 {
 	using namespace raster;
@@ -118,11 +108,13 @@ int create_raster( const char* path )
 	
 	loaded_raster = drive_raster( fd );
 	
-	close_without_errno( fd );
+	int errnum = errno;
+	
+	close( fd );
 	
 	if ( loaded_raster.addr == 0 )  // NULL
 	{
-		return errno;
+		return errnum;
 	}
 	
 	return 0;
