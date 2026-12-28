@@ -6,17 +6,11 @@
 #ifndef VFS_METHODS_SOCKETMETHODSET_HH
 #define VFS_METHODS_SOCKETMETHODSET_HH
 
-// POSIX
-#include <sys/socket.h>
+// compat
+#include "sockets/socket.h"
 
 // vfs
 #include "vfs/filehandle_ptr.hh"
-
-#ifdef __APPLE__
-#ifndef _SOCKLEN_T
-typedef int socklen_t;
-#endif
-#endif
 
 
 namespace vfs
