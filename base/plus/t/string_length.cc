@@ -98,7 +98,7 @@ static void reserved()
 	
 	try
 	{
-		s.reserve( vxo::datum_max_size + 1 );
+		s.reserve( (plus::string::size_type) vxo::datum_max_size + 1 );
 	}
 	catch ( const std::length_error& )
 	{
@@ -199,7 +199,7 @@ static void resized()
 	
 	try
 	{
-		s.resize( vxo::datum_max_size + 1 );
+		s.resize( (plus::string::size_type) vxo::datum_max_size + 1 );
 	}
 	catch ( const std::length_error& )
 	{
