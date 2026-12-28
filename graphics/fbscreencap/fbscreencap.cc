@@ -21,6 +21,9 @@
 // more-posix
 #include "more/perror.hh"
 
+// fbdev-utils
+#include "fbdev/framebuffer.hh"
+
 // raster
 #include "raster/raster.hh"
 #include "raster/skif.hh"
@@ -31,24 +34,10 @@
 
 #define PROGRAM  "fbscreencap"
 
-#ifdef ANDROID
-#define DEFAULT_FB_PATH  "/dev/graphics/fb0"
-#else
-#define DEFAULT_FB_PATH  "/dev/fb0"
-#endif
-
 #define MISSING_OUTPUT  "stdout is a tty, either redirect or use -o"
 
 #define STR_LEN( s )  "" s, (sizeof s - 1)
 
-
-static inline
-const char* get_framebuffer()
-{
-	const char* framebuffer = getenv( "FRAMEBUFFER" );
-	
-	return framebuffer ? framebuffer : DEFAULT_FB_PATH;
-}
 
 static inline
 void report_error( const char* path, uint32_t err )
@@ -100,7 +89,7 @@ void save_desktop_screenshot( const char* path )
 	using raster::kSKIFFileType;
 	using raster::Model_RGB;
 	
-	fb::handle fbh( get_framebuffer() );
+	fb::handle fbh( fbdev::getenv_framebuffer() );
 	
 	fb_var_screeninfo var_info = get_var_screeninfo( fbh );
 	fb_fix_screeninfo fix_info = get_fix_screeninfo( fbh );
