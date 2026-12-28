@@ -8,10 +8,12 @@
 // POSIX
 #include <netdb.h>
 #include <unistd.h>
-#include <sys/socket.h>
 
 // iota
 #include "iota/class.hh"
+
+// compat
+#include "sockets/socket.h"
 
 // vlib
 #include "vlib/types.hh"
@@ -25,12 +27,6 @@
 // varyx-posix
 #include "varyx/posix/exception.hh"
 #include "varyx/posix/file_descriptor.hh"
-
-#ifdef __APPLE__
-#ifndef _SOCKLEN_T
-typedef int socklen_t;
-#endif
-#endif
 
 
 namespace varyx
