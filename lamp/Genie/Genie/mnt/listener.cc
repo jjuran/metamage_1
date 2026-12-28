@@ -10,18 +10,14 @@
 #include <dirent.h>
 #include <pthread.h>
 #include <unistd.h>
-#include <sys/socket.h>
-
-#ifdef __APPLE__
-#ifndef _SOCKLEN_T
-typedef int socklen_t;
-#endif
-#endif
 
 // Standard C
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>
+
+// compat
+#include "sockets/socket.h"
 
 // posix-utils
 #include "posix/connect_path.hh"
