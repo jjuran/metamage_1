@@ -89,16 +89,6 @@ void page_flip()
 	update_bits( true );  // always notify
 }
 
-static
-void close_without_errno( int fd )
-{
-	const int saved_errno = errno;
-	
-	close( fd );
-	
-	errno = saved_errno;
-}
-
 int set_screen_backing_store_file( const char* path )
 {
 	int fd = open( path, O_RDWR );
@@ -112,11 +102,13 @@ int set_screen_backing_store_file( const char* path )
 	
 	raster_load raster = drive_raster( fd );
 	
-	close_without_errno( fd );
+	close( fd );
+	
+	int errnum = errno;
 	
 	if ( raster.addr == 0 )  // NULL
 	{
-		return errno;
+		return errnum;
 	}
 	
 	transit_buffer = raster.addr;
