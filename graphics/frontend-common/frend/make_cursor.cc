@@ -29,16 +29,6 @@ namespace frend
 {
 
 static
-void close_without_errno( int fd )
-{
-	const int saved_errno = errno;
-	
-	close( fd );
-	
-	errno = saved_errno;
-}
-
-static
 int create_raster_file( const char* path, raster::raster_load& result )
 {
 	using namespace raster;
@@ -74,11 +64,13 @@ int create_raster_file( const char* path, raster::raster_load& result )
 	
 	raster_load raster = create_raster( fd );
 	
-	close_without_errno( fd );
+	int errnum = errno;
+	
+	close( fd );
 	
 	if ( raster.addr == 0 )  // NULL
 	{
-		return errno;
+		return errnum;
 	}
 	
 	const uint32_t footer_size = file_size - raster_size;
