@@ -8,7 +8,6 @@
 #include <unistd.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
-#include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/un.h>
 
@@ -19,6 +18,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+// compat
+#include "sockets/socket.h"
+
 // gear
 #include "gear/inscribe_decimal.hh"
 
@@ -28,12 +30,6 @@
 
 #pragma exceptions off
 
-
-#ifdef __APPLE__
-#ifndef _SOCKLEN_T
-typedef int socklen_t;
-#endif
-#endif
 
 #ifdef ANDROID
 typedef uint32_t in_addr_t;
