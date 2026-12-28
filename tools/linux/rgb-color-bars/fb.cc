@@ -13,21 +13,15 @@
 
 // Standard C
 #include <errno.h>
-#include <stdlib.h>
 
+// fbdev-utils
+#include "fbdev/framebuffer.hh"
 
-static inline
-const char* get_framebuffer()
-{
-	const char* framebuffer = getenv( "FRAMEBUFFER" );
-	
-	return framebuffer ? framebuffer : "/dev/fb0";
-}
 
 namespace fb
 {
 	
-	handle::handle() : fd( open( get_framebuffer(), O_RDWR ) )
+	handle::handle() : fd( open( fbdev::getenv_framebuffer(), O_RDWR ) )
 	{
 		if ( fd < 0 )
 		{
