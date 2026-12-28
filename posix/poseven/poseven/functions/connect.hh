@@ -17,6 +17,9 @@
 // POSIX
 #include <unistd.h>
 
+// compat
+#include "sockets/socket.h"
+
 // poseven
 #ifndef POSEVEN_TYPES_ERRNO_T_HH
 #include "poseven/types/errno_t.hh"
@@ -26,12 +29,6 @@
 #endif
 #ifndef POSEVEN_TYPES_SOCKADDR_HH
 #include "poseven/types/sockaddr.hh"
-#endif
-
-#ifdef __APPLE__
-#ifndef _SOCKLEN_T
-typedef int socklen_t;
-#endif
 #endif
 
 

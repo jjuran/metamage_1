@@ -14,6 +14,9 @@
 #ifndef POSEVEN_FUNCTIONS_ACCEPT_HH
 #define POSEVEN_FUNCTIONS_ACCEPT_HH
 
+// compat
+#include "sockets/socket.h"
+
 // poseven
 #ifndef POSEVEN_FUNCTIONS_CLOSE_HH
 #include "poseven/functions/close.hh"
@@ -23,12 +26,6 @@
 #endif
 #ifndef POSEVEN_TYPES_SOCKADDR_HH
 #include "poseven/types/sockaddr.hh"
-#endif
-
-#ifdef __APPLE__
-#ifndef _SOCKLEN_T
-typedef int socklen_t;
-#endif
 #endif
 
 
