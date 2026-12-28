@@ -50,15 +50,16 @@ int listen_unix( const char* path, int backlog )
 	*/
 	
 	struct stat st;
+	
 	int nok = lstat( path, &st );
-	int ok = ! nok;
+	int ok  = ! nok;
 	
 	if ( ok  &&  S_ISSOCK( st.st_mode ) )
 	{
 		unlink( path );
 	}
 	
-	sockaddr_un un = { 0 };
+	sockaddr_un un = {};
 	
 	un.sun_family = AF_UNIX;
 	
