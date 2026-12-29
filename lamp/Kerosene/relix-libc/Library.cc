@@ -580,17 +580,24 @@ ssize_t readlink( const char *path, char *buffer, size_t buffer_size )
 	
 	const ssize_t size = _readlink( path, buffer, buffer_size );
 	
-	if ( size == -1 )
-	{
-		return -1;
-	}
-	
 	if ( size < -1 )
 	{
+		/*
+			This is not an error:  _readlink() returned the
+			bitwise inverse of the full data size (which is
+			larger than the buffer can fit).
+		*/
+		
 		errno = saved_errno;  // was ERANGE
 		
 		return buffer_size;
 	}
+	
+	/*
+		At this point, size is either -1 (in the event of
+		an error) or positive (since a zero-length target
+		isn't valid).  Either way, return it.
+	*/
 	
 	return size;
 }
