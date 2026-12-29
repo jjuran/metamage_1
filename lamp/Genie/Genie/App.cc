@@ -25,6 +25,9 @@
 #include "mac_config/apple-events.hh"
 #include "mac_config/upp-macros.hh"
 
+// mac-env-utils
+#include "mac_env/has/ThreadManager.hh"
+
 // cthread-either
 #include "cthread-either.hh"
 
@@ -41,6 +44,7 @@
 
 // relix-kernel
 #include "relix/api/os_thread_api.hh"
+#include "relix/fs/console.hh"
 #include "relix/task/scheduler.hh"
 #include "relix/task/thread.hh"
 
@@ -50,8 +54,35 @@
 #include "Genie/mnt/listener.hh"
 
 
+#define STR_LEN( s )  "" s, (sizeof s - 1)
+
+#define THREAD_MANAGER_URL \
+"https://download.info.apple.com/Apple_Support_Area/" \
+"Apple_Software_Updates/English-North_American/Macintosh/System/Other_System/" \
+"Thread_Manager_2.0.1.sea.bin"
+
+#define THREAD_FAIL  "MacRelix on PPC requires the Thread Manager." "\n" "\n" \
+                     "Please visit <" THREAD_MANAGER_URL "> and install it.\n"
+
+
 namespace Ped = Pedestal;
 
+
+static inline
+bool missing_ThreadManager()
+{
+	/*
+		68K builds don't need the Thread Manager
+		because we have an in-house substitute.
+		
+		Carbon builds don't need to check, because
+		Carbon has the Thread Manager API built in.
+	*/
+	
+	bool needs_ThreadsLib = TARGET_CPU_PPC  &&  ! TARGET_API_MAC_CARBON;
+	
+	return needs_ThreadsLib  &&  ! mac::env::has_ThreadManager();
+}
 
 namespace Genie
 {
@@ -121,14 +152,22 @@ namespace Genie
 		
 	#endif
 		
+		SetCommandHandler( Ped::kCmdAbout, &About );
+		
+		if ( missing_ThreadManager() )
+		{
+			relix::console::log( STR_LEN( THREAD_FAIL ) );
+			
+			return;
+		}
+		
 		Ped::gThreadYield_Hook  = &relix::os_thread_yield;
 		Ped::gActivelyBusy_Hook = &relix::is_active;
 		Ped::gReadyToExit_Hook  = &is_ready_to_exit;
 		
 		cthread::set_thread_scheduler( &os_thread_scheduler );
 		
-		SetCommandHandler( Ped::kCmdAbout, &About       );
-		SetCommandHandler( Ped::kCmdNew,   &NewDocument );
+		SetCommandHandler( Ped::kCmdNew, &NewDocument );
 		
 		if ( apple_events_present )
 		{
