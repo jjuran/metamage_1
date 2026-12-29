@@ -22,10 +22,8 @@
 
 
 #ifdef __MC68K__
-#define AT( addr )  : addr
 #define STATIC static
 #else
-#define AT( addr )
 #define STATIC extern  // Avoid unneeded static initialization
 #endif
 
@@ -33,10 +31,14 @@
 #define NULL  0
 #endif
 
-const void* StkLowPt   AT( 0x110 );
-const void* HeapEnd    AT( 0x114 );
-const void* ApplLimit  AT( 0x130 );
-const void* HiHeapMark AT( 0xBAE );
+#if __A5__
+
+const void* StkLowPt   : 0x110;
+const void* HeapEnd    : 0x114;
+const void* ApplLimit  : 0x130;
+const void* HiHeapMark : 0xBAE;
+
+#endif
 
 
 namespace cthread {
