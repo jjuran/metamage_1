@@ -23,7 +23,7 @@
 #define STR_LEN( s )  "" s, (sizeof s - 1)
 
 
-static
+static inline
 const char* Basename( const char* path )
 {
 	const char* slash = strrchr( path, '/' );
@@ -52,6 +52,7 @@ int move_into_dir( const char* old_path, int new_dirfd )
 int main( int argc, char const *const argv[] )
 {
 	// Check for sufficient number of args
+	
 	if ( argc < 3 )
 	{
 		if ( argc == 1 )
@@ -114,8 +115,6 @@ int main( int argc, char const *const argv[] )
 		
 		if ( renamed < 0 )
 		{
-			int saved_errno = errno;
-			
 			const char* errmsg = errno == EXDEV ? "can't move across partitions"
 			                                    : strerror( errno );
 			
