@@ -39,6 +39,10 @@ void* thread_entry( void* arg, const void*, const void* )
 	
 	print( "done" );
 	
+	stop_thread( current_thread() );
+	
+	// not reached
+	
 	return NULL;
 }
 
