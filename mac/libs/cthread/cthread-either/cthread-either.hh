@@ -20,7 +20,8 @@
 		Assume Thread Manager is available in PPC builds.
 		This is true for System 7.5+, or System 7.1.2 with the extension.
 		
-		TODO:  Add startup check in case Thread Manager /isn't/ available.
+		Non-68K-built callers are responsible for checking that
+		Thread Manager is in fact available (as MacRelix does).
 	*/
 	#define CTHREAD_SYSTEM  1
 #else
