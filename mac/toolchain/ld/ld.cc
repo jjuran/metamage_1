@@ -128,7 +128,7 @@ namespace tool
 	
 	
 	template < class Iter >
-	plus::string join( Iter begin, Iter end, const plus::string& glue = "" )
+	plus::string join( Iter begin, Iter end )
 	{
 		if ( begin == end )
 		{
@@ -139,7 +139,7 @@ namespace tool
 		
 		while ( begin != end )
 		{
-			result += glue;
+			result += " ";
 			result += *begin++;
 		}
 		
@@ -164,7 +164,7 @@ namespace tool
 		return get_Libraries_subdir( "SharedLibraries" );
 	}
 	
-	static plus::string FindSystemLibrary( const plus::string& libName )
+	static plus::string FindSystemLib( const plus::string& libName )
 	{
 		char const* const MWLibs_name = MWLibs_names[ arch ];
 		
@@ -272,7 +272,9 @@ namespace tool
 	{
 		mw::object_file_header file_header;
 		
-		ssize_t bytes_read = p7::read( object_file_stream, (char*) &file_header, sizeof file_header );
+		ssize_t bytes_read = p7::read( object_file_stream,
+		                               (char*) &file_header,
+		                               sizeof file_header );
 		
 		if ( bytes_read != sizeof file_header )
 		{
@@ -320,8 +322,11 @@ namespace tool
 		}
 		else
 		{
-			// Highly unlikely that a pathname would be this long, but if it
-			// happens, let me know.
+			/*
+				It's highly unlikely that a pathname would be
+				this long, but if it happens, let me know.
+			*/
+			
 			p7::throw_errno( ENAMETOOLONG );
 		}
 	}
@@ -425,10 +430,12 @@ namespace tool
 					
 					plus::string library_pathname = FindLibrary( lib_name );
 					
-					// Link __tool first, if present.
-					// This hack is necessary on 68K to ensure that
-					// _relix_main() resides within the first 32K,
-					// accessible by JMP or JSR from the startup code.
+					/*
+						Link __tool first, if present.
+						This hack is necessary on 68K to ensure that
+						_relix_main() resides within the first 32K,
+						accessible by JMP or JSR from the startup code.
+					*/
 					
 					const bool expedited = strcmp( lib_name, "__tool" ) == 0;
 					
@@ -489,7 +496,7 @@ namespace tool
 			
 			if ( pkgInfo.length() < sizeof 'Type' + sizeof 'Crtr' )
 			{
-				fprintf( stderr, "%s\n", "ld: PkgInfo is shorter than 8 bytes" );
+				fprintf( stderr, "%s\n", "ld: PkgInfo shorter than 8 bytes" );
 				
 				throw p7::exit_failure;
 			}
@@ -518,13 +525,23 @@ namespace tool
 					break;
 				
 				default:
-					fprintf( stderr, "%s\n", "ld: file type in PkgInfo is not recognized" );
+					fprintf( stderr, "%s\n", "ld: unknown PkgInfo file type" );
 			}
 			
 			return false;  // Not a library
 		}
 		
 		return true;
+	}
+	
+	static inline
+	bool ends_with_dot_o( const char* s )
+	{
+		const size_t len = strlen( s );
+		
+		const ssize_t base_len = len - STRLEN( ".o" );
+		
+		return base_len > 0  &&  memcmp( &s[ base_len ], STR_LEN( ".o" ) ) == 0;
 	}
 	
 	static
@@ -541,11 +558,7 @@ namespace tool
 		
 		if ( is_pathname  &&  gFirstObjectFilePath == NULL )
 		{
-			const size_t length = strlen( arg );
-			
-			const int base_length = length - STRLEN( ".o" );
-			
-			if ( base_length > 0  &&  memcmp( &arg[ base_length ], STR_LEN( ".o" ) ) == 0 )
+			if ( ends_with_dot_o( arg ) )
 			{
 				gFirstObjectFilePath = arg;
 				
@@ -553,7 +566,8 @@ namespace tool
 			}
 		}
 		
-		const char* path = is_pathname ? arg : store_string( FindSystemLibrary( arg ) );
+		const char* path = is_pathname ? arg
+		                               : store_string( FindSystemLib( arg ) );
 		
 		command_args.push_back( PATH_MARKER );
 		command_args.push_back( path );
@@ -599,7 +613,7 @@ namespace tool
 		CStrVec command;
 		
 		command.push_back( "tlsrvr"   );
-		command.push_back( "--escape" );  // escape arguments to prevent expansion
+		command.push_back( "--escape" );  // escape args to prevent expansion
 		command.push_back( "--"       );  // stop interpreting options here
 		
 		switch ( arch )
@@ -690,8 +704,12 @@ namespace tool
 					command.push_back( "-xm"      );
 					command.push_back( "s"        );
 					
-					// MWLinkPPC gets pissy if a shlb is larger than the default size,
-					// even though the size is meaningless since this isn't an app.
+					/*
+						MWLinkPPC complains if a shlb is larger than
+						the default size, even though the size is
+						meaningless since this isn't an app.
+					*/
+					
 					command.push_back( "-sizemin" );
 					command.push_back( "4096"     );
 					command.push_back( "-sizemax" );
@@ -725,7 +743,10 @@ namespace tool
 				
 				if ( arch == arch_ppc )
 				{
-					// CFMLateImport requires that we don't pack the data segment
+					/*
+						CFMLateImport requires a non-packed data segment.
+					*/
+					
 					command.push_back( "-b" );
 				}
 				
@@ -776,7 +797,9 @@ namespace tool
 		command.push_back( "-cmap" );
 		command.push_back( "R*ch" );
 		
-		command.insert( command.end(), command_args.begin(), command_args.end() );
+		command.insert( command.end(),
+		                command_args.begin(),
+		                command_args.end() );
 		
 		int unlinked = ::unlink( output_pathname );
 		
@@ -787,7 +810,7 @@ namespace tool
 		
 		if ( verbose )
 		{
-			plus::var_string output = join( command.begin(), command.end(), " " );
+			plus::var_string output = join( command.begin(), command.end() );
 			
 			output += '\n';
 			
@@ -840,8 +863,8 @@ namespace tool
 			
 			if ( filter_pid == 0 )
 			{
-				dup2( p7::stderr_fileno, p7::stdout_fileno );  // redirect stdout to stderr
-				dup2( pipe_ends[0],      p7::stdin_fileno  );  // redirect stdin to pipe reader
+				dup2( STDERR_FILENO, STDOUT_FILENO );  // stdout to stderr
+				dup2( pipe_ends[0],  STDIN_FILENO  );  // stdin to pipe reader
 				
 				close( pipe_ends[0] );  // close spare reader
 				
