@@ -231,7 +231,8 @@ namespace tool
 		gLibraryDirs.push_back( pathname );
 	}
 	
-	static plus::string FindLibrary( const char* lib )
+	static
+	const char* FindLibrary( const char* lib )
 	{
 		typedef CStrVec::const_iterator Iter;
 		
@@ -243,7 +244,7 @@ namespace tool
 			
 			if ( io::file_exists( pathname ) )
 			{
-				return pathname;
+				return store_string( pathname );
 			}
 		}
 		
@@ -427,7 +428,7 @@ namespace tool
 				{
 					const char* lib_name = arg + 2;  // skip "-l"
 					
-					plus::string library_pathname = FindLibrary( lib_name );
+					const char* library_pathname = FindLibrary( lib_name );
 					
 					/*
 						Link __tool first, if present.
@@ -444,7 +445,7 @@ namespace tool
 					
 					command_args.insert( ( expedited ? command_args.begin() + 1
 					                                 : command_args.end() ),
-					                       store_string( library_pathname ) );
+					                       library_pathname );
 				}
 				
 				break;
