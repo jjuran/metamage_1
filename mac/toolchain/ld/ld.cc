@@ -15,6 +15,7 @@
 
 // gear
 #include "gear/quad.hh"
+#include "gear/replace.hh"
 
 // plus
 #include "plus/mac_utf8.hh"
@@ -563,7 +564,7 @@ namespace tool
 	{
 		plus::var_string s = p7::load( path );
 		
-		std::replace( s.begin(), s.end(), '\r', '\n' );
+		gear::replace_bytes( s.begin(), s.size(), '\r', '\n' );
 		
 		p7::splat( path, s );
 	}
