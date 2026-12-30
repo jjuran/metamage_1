@@ -3,9 +3,6 @@
 	-----
 */
 
-// Standard C++
-#include <list>
-
 // Standard C
 #include <stdio.h>
 #include <string.h>
@@ -23,6 +20,9 @@
 
 // vxo
 #include "vxo/ptrvec.hh"
+
+// vxo-string
+#include "vxo-string/strpool.hh"
 
 // poseven
 #include "poseven/extras/load.hh"
@@ -126,6 +126,14 @@ namespace tool
 	static bool dry_run = false;
 	static bool verbose = false;
 	
+	
+	static vxo::StrPool static_string_pool;
+	
+	static inline
+	const char* store_string( const plus::string& string )
+	{
+		return static_string_pool[ string ];
+	}
 	
 	template < class Iter >
 	plus::string join( Iter begin, Iter end )
@@ -257,15 +265,6 @@ namespace tool
 	
 	static const char* gFileType    = NULL;
 	static const char* gFileCreator = NULL;
-	
-	static const char* store_string( const plus::string& string )
-	{
-		static std::list< plus::string > static_string_storage;
-		
-		static_string_storage.push_back( string );
-		
-		return static_string_storage.back().c_str();
-	}
 	
 	
 	static void check_object_file( p7::fd_t object_file_stream )
