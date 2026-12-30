@@ -315,6 +315,23 @@ namespace vlib
 	{
 		ASSERT( op != Op_none );
 		
+		/*
+			If we received the while-clause operator without
+			having a preceding do-statement operator, assume
+			that the user's intention was to end the current
+			statement and begin a `while` statement.
+		*/
+		
+		if ( op == Op_while_2 )
+		{
+			size_t n = stack.size();
+			
+			if ( n < 3  ||  stack[ n - 3 ].op != Op_do )
+			{
+				return Op_while;
+			}
+		}
+		
 		if ( op == Op_reserved )
 		{
 			THROW( "operator is in a reserved spacing configuration" );
@@ -609,6 +626,8 @@ namespace vlib
 		Value result;  // NIL
 		Token token;
 		
+		op_type deferred_op = Op_none;
+		
 		while ( true )
 		{
 			bool new_line = false;
@@ -631,7 +650,10 @@ namespace vlib
 					new_line = false;
 				}
 				
-				receive_token( token );
+				if ( (deferred_op = receive_token( token )) )
+				{
+					break;
+				}
 				
 				if ( token == Token_newline  &&  ! expecting_value() )
 				{
@@ -682,6 +704,11 @@ namespace vlib
 				else
 				{
 					throw premature_end_of_delimited_group( its_source );
+				}
+				
+				if ( deferred_op )
+				{
+					stack.push_back( dyad( deferred_op ) );
 				}
 			}
 			
