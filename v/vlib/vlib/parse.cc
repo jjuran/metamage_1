@@ -189,9 +189,9 @@ namespace vlib
 			
 			void receive_value( const Value& term );
 			
-			void receive_op( op_type op );
+			op_type receive_op( op_type op );
 			
-			void receive_token( const Token& token );
+			op_type receive_token( const Token& token );
 		
 		public:
 			Parser( const char* file ) : its_source( file )
@@ -311,7 +311,7 @@ namespace vlib
 		stack.push_back( dyad( x ) );
 	}
 	
-	void Parser::receive_op( op_type op )
+	op_type Parser::receive_op( op_type op )
 	{
 		ASSERT( op != Op_none );
 		
@@ -337,9 +337,11 @@ namespace vlib
 				stack.push_back( dyad( Op_none ) );  // dummy right operand
 			}
 		}
+		
+		return Op_none;
 	}
 	
-	void Parser::receive_token( const Token& token )
+	op_type Parser::receive_token( const Token& token )
 	{
 		using bignum::unbin_int;
 		using bignum::unhex_int;
@@ -553,8 +555,7 @@ namespace vlib
 					}
 				}
 				
-				receive_op( op );
-				break;
+				return receive_op( op );
 			
 			default:
 			retry:
@@ -574,6 +575,8 @@ namespace vlib
 				
 				throw operator_out_of_context( its_source );
 		}
+		
+		return Op_none;
 	}
 	
 	static
