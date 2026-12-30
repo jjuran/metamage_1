@@ -226,7 +226,8 @@ namespace tool
 	
 	CStrVec gLibraryDirs;
 	
-	static void RememberLibraryDir( const char* pathname )
+	static inline
+	void RememberLibraryDir( const char* pathname )
 	{
 		gLibraryDirs.push_back( pathname );
 	}
