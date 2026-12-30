@@ -286,7 +286,7 @@ namespace tool
 					case 'i':
 						if ( strcmp( arg + 1, "include" ) == 0 )
 						{
-							plus::string prefix_path = get_prefix_image_path( *++argv );
+							static plus::string prefix_path = get_prefix_image_path( *++argv );
 							
 							command_args.push_back( "-prefix" );
 							
