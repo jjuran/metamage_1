@@ -291,12 +291,21 @@ namespace tool
 			return;
 		}
 		
-		char buffer[ 512 ];
+		enum
+		{
+			buffer_size = 512,
+		};
 		
-		bytes_read = p7::read( object_file_stream, buffer, sizeof buffer );
+		uint32_t u32_aligned_buffer[ buffer_size / sizeof (uint32_t) + 1 ];
+		
+		char* buffer = (char*) u32_aligned_buffer;
+		
+		bytes_read = p7::read( object_file_stream, buffer, buffer_size );
 		
 		const char *const buffer_begin = buffer;  // appease picky compilers
-		const char *const buffer_end   = buffer + sizeof buffer;
+		const char *const buffer_end   = buffer + bytes_read;
+		
+		buffer[ bytes_read ] = '\0';  // ensure we can find a NUL byte
 		
 		const char* p = std::find( buffer_begin, buffer_end, '\0' );
 		
