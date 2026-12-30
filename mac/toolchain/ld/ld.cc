@@ -307,7 +307,7 @@ namespace tool
 		
 		buffer[ bytes_read ] = '\0';  // ensure we can find a NUL byte
 		
-		const char* p = std::find( buffer_begin, buffer_end, '\0' );
+		const char* p = strchr( buffer_begin, '\0' );
 		
 		p += 4 - ((int) p & 0x3);  // skip padding
 		
