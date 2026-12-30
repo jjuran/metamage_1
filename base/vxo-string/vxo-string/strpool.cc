@@ -68,6 +68,8 @@ const char* StrPool::operator[]( const plus::string& key )
 		if ( Lane* lane = (Lane*) malloc( full_size ) )
 		{
 			its_lanes.push_back( lane );
+			
+			new (lane) Lane( lane_size );
 		}
 		else
 		{
