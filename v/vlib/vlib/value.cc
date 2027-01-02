@@ -277,7 +277,19 @@ namespace vlib
 	
 	Value& Value::unshare()
 	{
-		if ( its_box.refcount() > 1 )
+		/*
+			If the reference count is one, it's a sharable object
+			that isn't actually shared, so no action is needed.
+			
+			Otherwise, unshare() the vbox.  If the object is
+			a pair, first increase the refcounts of its two
+			subobjects and the source pathname string.
+			
+			If the reference count is zero, we still unshare()
+			the vbox, in case it's a static string object.
+		*/
+		
+		if ( its_box.refcount() != 1 )
 		{
 			if ( Expr* exp = expr() )
 			{

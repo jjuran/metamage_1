@@ -62,6 +62,14 @@ namespace vlib
 		{
 			u.alloc.pointer = vxo::extent_unshare( (char*) u.alloc.pointer );
 		}
+		else if ( margin( u.string ) < 0 )
+		{
+			/*
+				This string was statically allocated.
+			*/
+			
+			allocate_data( u.string, u.alloc.pointer, u.alloc.length );
+		}
 	}
 	
 	vbox::vbox( const vbox& that )
