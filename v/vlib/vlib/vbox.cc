@@ -9,6 +9,7 @@
 #include "iota/swap.hh"
 
 // vxo
+#include "vxo/datum_access.hh"
 #include "vxo/datum_alloc.hh"
 #include "vxo/extent.hh"
 
@@ -16,12 +17,10 @@
 namespace vlib
 {
 	
-	const int vbox_inline_size = sizeof (vu_string) - 1;
-	
 	static inline
-	bool string_has_extent( const vu_chars& chars )
+	bool string_has_extent( const vu_string& string )
 	{
-		return chars.data[ vbox_inline_size ] < ~vxo::delete_never;
+		return margin( string ) < ~vxo::delete_never;
 	}
 	
 	static inline
@@ -34,9 +33,9 @@ namespace vlib
 	{
 		int8_t type = u.alloc.type;
 		
-		return (type < 0)                                               ||
-		       (type == Vbox_string  &&  string_has_extent( u.chars ))  ||
-		       (type == Vbox_bigint  &&  bigint_has_extent( u.ibox  ));
+		return (type < 0)                                                ||
+		       (type == Vbox_string  &&  string_has_extent( u.string ))  ||
+		       (type == Vbox_bigint  &&  bigint_has_extent( u.ibox   ));
 	}
 	
 	vbox::~vbox()
@@ -104,7 +103,7 @@ namespace vlib
 	{
 		(vu_string&) *this = s;
 		
-		if ( string_has_extent( u.chars ) )
+		if ( string_has_extent( u.string ) )
 		{
 			vxo::extent_add_ref( u.alloc.pointer );
 		}

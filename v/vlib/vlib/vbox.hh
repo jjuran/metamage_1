@@ -65,10 +65,10 @@ namespace vlib
 		Vbox_pointer,
 	};
 	
-	typedef vxo::datum_allocation   vu_string;
+	typedef vxo::datum_storage      vu_string;
 	typedef bignum::ibox_structure  vu_ibox;
 	
-	struct vu_alloc : vu_string
+	struct vu_alloc : vxo::datum_allocation
 	{
 		// Char is a possibly volatile char.  See above for details.
 		
